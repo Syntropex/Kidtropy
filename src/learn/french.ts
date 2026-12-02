@@ -146,10 +146,17 @@ function view(w: Word): HTMLElement {
   return glyphPic(w.glyph!);
 }
 
-/** Bigger picture for lesson slides (numbers also show that many trucks). */
+/** The French word as a grown-up would write it ("sept", not "le numéro sept"). */
+const written = (w: Word) => (w.num !== undefined ? NUMBER_WORDS[w.num] : w.fr);
+
+/**
+ * Bigger picture for lesson slides, with the French word written under it so a
+ * grown-up can see (and say) what Kidtropy is saying. Numbers also show that many trucks.
+ */
 function slideView(w: Word): HTMLElement {
-  if (w.num !== undefined) return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-big" }, String(w.num)), group(byId.get("dumptruck")!, w.num));
-  return h("div", { class: "lesson-pic" }, view(w));
+  const word = h("div", { class: "lesson-word fr-word", lang: "fr" }, written(w));
+  if (w.num !== undefined) return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-big" }, String(w.num)), group(byId.get("dumptruck")!, w.num), word);
+  return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-pic" }, view(w)), word);
 }
 
 function question(words: Word[], pool: Word[] = words): Question {
@@ -199,6 +206,10 @@ function lesson(id: string, grade: Grade, title: string, icon: string, topic: st
   };
 }
 
+/** "1 2 3 4 5", and "6 7 8 9 10" on a second line. */
+const countRow = (to: number) =>
+  h("div", { class: "lesson-card-inner" }, ...[1, 6].filter((from) => from <= to).map((from) => h("div", { class: "seq" }, Array.from({ length: Math.min(5, to - from + 1) }, (_, i) => from + i).join(" "))));
+
 function countingLesson(id: string, grade: Grade, to: number, skillId: string): Lesson {
   const words = numbers(to);
   const counting = `[[fr:${NUMBER_WORDS.slice(1, to + 1).join(", ")} !]]`;
@@ -209,9 +220,9 @@ function countingLesson(id: string, grade: Grade, to: number, skillId: string): 
     title: `French 1 to ${to}`,
     icon: "🔢",
     steps: () => [
-      { say: `${FR_SAY.countIntro} ${counting}`, show: () => h("div", { class: "lesson-card-inner" }, h("div", { class: "seq" }, Array.from({ length: to }, (_, i) => i + 1).join(" "))) },
+      { say: `${FR_SAY.countIntro} ${counting}`, show: () => countRow(to) },
       ...words.map((w) => ({ say: `${FR_SAY.inFrench(w.en)} ${fr(w)} ${FR_SAY.sayIt} ${fr(w)}`, show: () => slideView(w) })),
-      { say: `${FR_SAY.countIntro} ${counting}`, show: () => h("div", { class: "lesson-card-inner" }, h("div", { class: "seq" }, Array.from({ length: to }, (_, i) => i + 1).join(" "))) },
+      { say: `${FR_SAY.countIntro} ${counting}`, show: () => countRow(to) },
       { practice: skillId, count: 5 },
     ],
     lines: () => [`${FR_SAY.countIntro} ${counting}`, ...wordLines(words)],

@@ -25,7 +25,9 @@ function header(opts: { back?: boolean; title?: string; icon?: string } = {}) {
     opts.back
       ? h("a", { class: "home-btn", href: "#/", "aria-label": "Home", onclick: () => sfx.tap() }, icon("🏠"))
       : h("div", { class: "logo", "aria-label": "Kidtropy" }, h("span", { class: "logo-mark" }, icon("🚜")), h("span", { class: "logo-text" }, "Kidtropy")),
-    opts.title ? h("div", { class: "title" }, opts.icon ? icon(opts.icon) : "", opts.title) : h("div", { class: "spacer" }),
+    opts.title
+      ? h("div", { class: `title${opts.title.length > 13 ? " long" : ""}` }, opts.icon ? icon(opts.icon) : "", h("span", { class: "title-text" }, opts.title))
+      : h("div", { class: "spacer" }),
     h("a", { class: "star-count", href: "#/stickers", "aria-label": "My stickers" }, icon("⭐"), h("span", { class: "n" }, String(progress.stars))),
   );
 }

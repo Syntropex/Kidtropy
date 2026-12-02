@@ -71,9 +71,34 @@ export function ask(scene: Scene, host: HTMLElement, q: Question, mode: Mode, sk
       return b;
     });
     grid.append(...buttons);
-    host.replaceChildren(h("div", { class: "q-wrap" }, prompt, q.show ? h("div", { class: "q-show" }, q.show()) : "", grid));
+    const area = h("div", { class: "q-choices" }, grid);
+    host.replaceChildren(h("div", { class: "q-wrap" }, prompt, q.show ? h("div", { class: "q-show" }, q.show()) : "", area));
+    fitChoices(area, grid);
     void speak(`${preface} ${q.prompt}`);
   });
+}
+
+/**
+ * Size the answer buttons to the room left in `area`: as big as fits, up to 300px.
+ * Re-fits when the room changes (rotating the device) and stops once the question is gone.
+ */
+function fitChoices(area: HTMLElement, grid: HTMLElement) {
+  const fit = () => {
+    if (!area.isConnected) return ro?.disconnect();
+    const cs = getComputedStyle(grid);
+    const cols = Number(cs.getPropertyValue("--cols")) || 2;
+    const rows = Number(cs.getPropertyValue("--rows")) || 1;
+    const gap = parseFloat(cs.columnGap) || 12;
+    const box = area.getBoundingClientRect();
+    const w = box.width - 2; // a little slack so rounding never wraps a row
+    const hgt = box.height - 10; // room for the buttons' shadow
+    if (w <= 0 || hgt <= 0) return;
+    const cell = Math.max(64, Math.min((w - (cols - 1) * gap) / cols, (hgt - (rows - 1) * gap) / rows, 300));
+    grid.style.setProperty("--cell", `${Math.floor(cell)}px`);
+  };
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+  ro?.observe(area);
+  fit();
 }
 
 function center(el: Element) {
