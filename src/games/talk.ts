@@ -229,11 +229,27 @@ function showMode(scene: Scene) {
     refreshSuggestions();
   };
 
+  let pickedWhileListening = false;
   const refreshSuggestions = () => {
     const ideas = shuffle(pool().filter((i) => i !== shown)).slice(0, 4);
     suggest.replaceChildren(
       ...ideas.map((i) =>
-        h("button", { class: "chip", "aria-label": i.name, onclick: () => !busy && void showItem(i) }, pic(i)),
+        h(
+          "button",
+          {
+            class: "chip",
+            "aria-label": i.name,
+            onclick: () => {
+              // A picture tapped while listening wins: stop listening and show it.
+              if (busy) {
+                pickedWhileListening = true;
+                cancelListening();
+              }
+              void showItem(i);
+            },
+          },
+          pic(i),
+        ),
       ),
     );
   };
@@ -265,6 +281,11 @@ function showMode(scene: Scene) {
     });
     micBtn.classList.remove("listening");
     if (!scene.alive()) return;
+    if (pickedWhileListening) {
+      pickedWhileListening = false;
+      busy = false;
+      return;
+    }
     if (res.reason === "blocked") {
       heardText.textContent = "Grown-ups: allow the microphone to use Show Me. Or tap the pictures below.";
       micBtn.classList.add("hidden");

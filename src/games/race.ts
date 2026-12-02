@@ -40,8 +40,7 @@ function pickCar(scene: Scene) {
               "aria-label": `${c.name} race car`,
               onclick: async () => {
                 sfx.vroom();
-                void speak(line.carChosen(c.name));
-                raceDay(scene, c);
+                raceDay(scene, c, speak(line.carChosen(c.name)));
               },
             },
             h("span", { class: "pic art", html: raceCar(c.css) }),
@@ -53,7 +52,8 @@ function pickCar(scene: Scene) {
   void speak(SAY.pickCar);
 }
 
-function raceDay(scene: Scene, mine: (typeof COLORS)[number]) {
+/** `intro`: what is being said as the race starts ("The pink race car!"); the countdown waits for it. */
+function raceDay(scene: Scene, mine: (typeof COLORS)[number], intro: Promise<void> = Promise.resolve()) {
   const rivals = shuffle(CAR_COLORS.filter((c) => c !== mine)).slice(0, 2);
   const racers = [
     { color: mine, me: true, x: 0 },
@@ -129,7 +129,8 @@ function raceDay(scene: Scene, mine: (typeof COLORS)[number]) {
   scene.signal.addEventListener("abort", () => cancelAnimationFrame(raf));
 
   void (async () => {
-    await wait(600);
+    await Promise.all([intro, wait(600)]);
+    await wait(250);
     const [red, yellow, green] = Array.from(lights.children);
     for (const [el, word] of [
       [red, SAY.ready],

@@ -90,7 +90,11 @@ export function hasRealSound(item: Item) {
   return SOUND_IDS.has(item.id);
 }
 
+/** Plurals that don't just add -s ("How many mice?", not "mouses"). */
+const IRREGULAR: Record<string, string> = { mouse: "mice", wolf: "wolves", volcano: "volcanoes" };
+
 export function plural(name: string): string {
+  if (IRREGULAR[name]) return IRREGULAR[name];
   if (/(sheep|corn|T-rex|fish)$/i.test(name)) return name;
   if (/(s|sh|ch|x)$/.test(name)) return `${name}es`;
   if (/[^aeiou]y$/.test(name)) return `${name.slice(0, -1)}ies`;
@@ -123,7 +127,8 @@ export const line = {
   // Count It
   number: (n: number) => `${cap(NUMBERS[n])}!`,
   countStart: (item: Item) => `Let's count the ${plural(item.name)}! Tap each one.`,
-  countAsk: (item: Item, n: number) => `${cap(NUMBERS[n])}! How many ${plural(item.name)}?`,
+  // No number first: the last tap has just said it ("Five!").
+  countAsk: (item: Item) => `How many ${plural(item.name)}?`,
   countWin: (n: number) => `Yes! There ${n === 1 ? "is" : "are"} ${NUMBERS[n]}!`,
   countWrong: (n: number) => `That's ${NUMBERS[n]}. ${SAY.countAgain}`,
 
@@ -225,7 +230,7 @@ export function allLines(extraItems: Item[] = [], letterWords: [string, string][
     if (item.sound) add(line.whoSays(item), `Who says ${item.sound.replace(/!$/, "").toLowerCase()}?`);
     for (const y of FIND_YES) add(line.findWin(item, y));
     add(line.countStart(item));
-    for (let n = 1; n <= 10; n++) add(line.countAsk(item, n));
+    add(line.countAsk(item));
   }
 
   const sentences = new Set<string>();

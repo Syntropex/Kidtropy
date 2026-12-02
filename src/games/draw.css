@@ -676,8 +676,19 @@ body:has(.game-draw) {
 }
 
 .g-empty-frame {
-  width: min(50vw, 240px);
-  height: min(50vw, 240px);
+  width: min(50vw, 32vh, 240px);
+  height: min(50vw, 32vh, 240px);
+}
+
+/* Sideways phone: the empty frame beside the two "go draw" buttons. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .g-empty {
+    flex-direction: row;
+  }
+
+  .g-empty .d-big-go {
+    --b: 96px;
+  }
 }
 
 .g-empty-row {

@@ -221,6 +221,16 @@
   display: inline-flex;
 }
 
+/* Things to count above the answers: big enough to count with a finger. */
+.q-show .group-item {
+  width: clamp(40px, 11.5vw, 72px);
+  height: clamp(40px, 11.5vw, 72px);
+}
+
+.q-show .group-item .pic.emoji {
+  font-size: clamp(32px, 9vw, 58px);
+}
+
 .group-item .pic {
   width: 100%;
   height: 100%;
@@ -386,12 +396,13 @@
    and on its pale bottom alike (white letters vanished there). */
 .lesson-big,
 .lesson-word {
-  --o: 0.035em;
+  --o: 0.07em;
   color: #1565c0;
-  text-shadow:
-    var(--o) 0 #fff, calc(var(--o) * -1) 0 #fff, 0 var(--o) #fff, 0 calc(var(--o) * -1) #fff,
-    var(--o) var(--o) #fff, calc(var(--o) * -1) var(--o) #fff, var(--o) calc(var(--o) * -1) #fff,
-    calc(var(--o) * -1) calc(var(--o) * -1) #fff, 0 0.07em 0 rgba(0, 0, 0, 0.12);
+  /* A white outline drawn under the letter (paint-order), so it never fills the
+     small holes of a bold 5, 8 or e the way a ring of text-shadows did. */
+  -webkit-text-stroke: var(--o) #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0.06em 0 rgba(0, 0, 0, 0.12);
 }
 
 .lesson-big {
@@ -420,7 +431,7 @@
 }
 
 .lesson-word {
-  --o: 0.05em;
+  --o: 0.1em;
   font-size: clamp(36px, 10vw, 64px);
   font-weight: 900;
   line-height: 1.1;

@@ -457,6 +457,7 @@ export function colorPage(root: HTMLElement, o: ColorOpts) {
   });
 
   const doneBtn = dBtn(fluent("✅"), "Done", () => {
+    if (finished) return; // a second tap while it's being praised and saved
     const colored = Object.keys(fills).length;
     if (colored < 2 || (dirty === 0 && entryId)) {
       wiggle(doneBtn);

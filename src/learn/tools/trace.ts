@@ -48,12 +48,22 @@ const NEED_COVER = 0.6;
 const MAX_OUTSIDE = 0.3;
 /** Ink area compared with the glyph's area: way more means scribbling over everything. */
 const MAX_INK = 2.0;
+/**
+ * Every part of the letter must be traced, not just most of its ink: the glyph's
+ * box is cut 3 x 3, and each cell holding a real share of the glyph must be at
+ * least this covered (an L's stem alone is 64% of the L, but leaves its foot bare).
+ */
+const PART_SHARE = 0.06;
+const NEED_PART = 0.3;
 
+/**
+ * A stroke. On a letter, points and width are in letter units (relative to the
+ * glyph's left edge and baseline, in font sizes), so turning the device keeps the
+ * child's tracing on the letter. On the free-draw page they are fractions of the paper.
+ */
 interface Stroke {
   color: string;
-  /** Width as a fraction of the paper width. */
   width: number;
-  /** Points as fractions of the paper size. */
   pts: { x: number; y: number }[];
 }
 
@@ -324,11 +334,19 @@ export const trace: Tool = {
         for (let i = 3; i < d.length; i += 4) if (d[i] > 128) glyphPixels++;
       }
 
+      // Stored stroke units <-> paper pixels (see Stroke).
+      const unit = () => (lay ? lay.size : w);
+      const toPaper = (p: { x: number; y: number }) => (lay ? { x: lay.x + p.x * lay.size, y: lay.baseline + p.y * lay.size } : { x: p.x * w, y: p.y * hgt });
+      const fromPaper = (x: number, y: number) => (lay ? { x: (x - lay.x) / lay.size, y: (y - lay.baseline) / lay.size } : { x: x / w, y: y / hgt });
+
       function segment(ctx: CanvasRenderingContext2D, s: Stroke, i: number, scale: number) {
-        const P = (j: number) => ({ x: s.pts[j].x * w * scale, y: s.pts[j].y * hgt * scale });
+        const P = (j: number) => {
+          const p = toPaper(s.pts[j]);
+          return { x: p.x * scale, y: p.y * scale };
+        };
         ctx.strokeStyle = s.color;
         ctx.fillStyle = s.color;
-        ctx.lineWidth = s.width * w * scale;
+        ctx.lineWidth = s.width * unit() * scale;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         if (i === 0) {
@@ -351,14 +369,14 @@ export const trace: Tool = {
 
       function reachSegment(s: Stroke, i: number) {
         if (!ch || !lay) return;
-        const a = s.pts[Math.max(0, i - 1)];
-        const b = s.pts[i];
+        const a = toPaper(s.pts[Math.max(0, i - 1)]);
+        const b = toPaper(s.pts[i]);
         rctx.strokeStyle = "#000";
         rctx.lineCap = "round";
-        rctx.lineWidth = s.width * w * k * 1.35;
+        rctx.lineWidth = s.width * unit() * k * 1.35;
         rctx.beginPath();
-        rctx.moveTo(a.x * w * k, a.y * hgt * k);
-        rctx.lineTo(b.x * w * k + 0.01, b.y * hgt * k);
+        rctx.moveTo(a.x * k, a.y * k);
+        rctx.lineTo(b.x * k + 0.01, b.y * k);
         rctx.stroke();
       }
 
@@ -398,18 +416,44 @@ export const trace: Tool = {
         let covered = 0;
         let inkAll = 0;
         let inkOff = 0;
+        const mw = mask.width;
+        // The glyph's box, to cut it into 3 x 3 parts.
+        let x0 = mw, y0 = Infinity, x1 = -1, y1 = -1;
+        for (let i = 3; i < m.length; i += 4) {
+          if (m[i] <= 128) continue;
+          const p = (i - 3) / 4;
+          const x = p % mw, y = (p - x) / mw;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+        const partGlyph = new Array<number>(9).fill(0);
+        const partCovered = new Array<number>(9).fill(0);
+        const part = (x: number, y: number) =>
+          Math.min(2, Math.floor(((x - x0) / Math.max(1, x1 - x0 + 1)) * 3)) + 3 * Math.min(2, Math.floor(((y - y0) / Math.max(1, y1 - y0 + 1)) * 3));
         for (let i = 3; i < m.length; i += 4) {
           const inked = r[i] > 128;
-          if (m[i] > 128 && inked) covered++;
+          if (m[i] > 128) {
+            const p = (i - 3) / 4;
+            const x = p % mw;
+            const c = part(x, (p - x) / mw);
+            partGlyph[c]++;
+            if (inked) {
+              covered++;
+              partCovered[c]++;
+            }
+          }
           if (inked) {
             inkAll++;
             if (n[i] <= 128) inkOff++;
           }
         }
         const cover = covered / glyphPixels;
+        const everyPart = partGlyph.every((g, c) => g < glyphPixels * PART_SHARE || partCovered[c] / g >= NEED_PART);
         const off = inkAll ? inkOff / inkAll : 0;
         const messy = off > MAX_OUTSIDE || inkAll / glyphPixels > MAX_INK;
-        if (cover >= NEED_COVER && !messy) {
+        if (cover >= NEED_COVER && everyPart && !messy) {
           done = true;
           paintBackground();
           for (const s of strokes) for (let i = 0; i < s.pts.length; i++) segment(ictx, s, i, 1);
@@ -427,7 +471,7 @@ export const trace: Tool = {
       const active = new Map<number, Stroke>();
       const pos = (e: PointerEvent) => {
         const r = ink.getBoundingClientRect();
-        return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+        return fromPaper(((e.clientX - r.left) / r.width) * w, ((e.clientY - r.top) / r.height) * hgt);
       };
       on(
         ink,
@@ -440,7 +484,7 @@ export const trace: Tool = {
           } catch {
             /* ignore */
           }
-          const s: Stroke = { color, width: crayon() / w, pts: [pos(e)] };
+          const s: Stroke = { color, width: crayon() / unit(), pts: [pos(e)] };
           strokes.push(s);
           active.set(e.pointerId, s);
           segment(ictx, s, 0, 1);
@@ -458,8 +502,9 @@ export const trace: Tool = {
           const evs = (e.getCoalescedEvents?.() ?? []).length ? e.getCoalescedEvents() : [e];
           for (const ev of evs) {
             const p = pos(ev);
-            const last = s.pts[s.pts.length - 1];
-            if (Math.hypot((p.x - last.x) * w, (p.y - last.y) * hgt) < 2) continue;
+            const a = toPaper(p);
+            const b = toPaper(s.pts[s.pts.length - 1]);
+            if (Math.hypot(a.x - b.x, a.y - b.y) < 2) continue;
             s.pts.push(p);
             segment(ictx, s, s.pts.length - 1, 1);
             reachSegment(s, s.pts.length - 1);

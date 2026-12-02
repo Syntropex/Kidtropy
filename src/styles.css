@@ -395,6 +395,9 @@ a:focus-visible {
 }
 
 .round-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 76px;
   height: 76px;
   border-radius: 50%;
@@ -694,7 +697,8 @@ a:focus-visible {
 }
 
 .round-btn.yes {
-  background: #c8e6c9;
+  background: #66bb6a;
+  box-shadow: 0 6px 0 #388e3c;
 }
 
 .round-btn.hint {
@@ -761,13 +765,76 @@ a:focus-visible {
   max-width: 900px;
 }
 
+/* The 🔊 button, the running count in the middle, and a spacer the button's size. */
+.count-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count-top .tally {
+  flex: 1;
+}
+
+.count-hear,
+.count-spacer {
+  flex: none;
+  width: 60px;
+  height: 60px;
+}
+
+.count-hear {
+  font-size: 30px;
+}
+
+/* Sideways phone: the numbers to pick go down the right-hand side. */
 @media (orientation: landscape) and (max-height: 520px) {
-  .tally {
-    font-size: clamp(36px, 12vh, 64px);
+  .count-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .count-wrap .count-top {
+    grid-column: 1;
+  }
+
+  .count-wrap .tally {
+    font-size: clamp(30px, 11vh, 56px);
+    min-height: 1.1em;
+  }
+
+  .count-hear,
+  .count-spacer {
+    width: 48px;
+    height: 48px;
+  }
+
+  .count-wrap .count-field {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .count-wrap .number-row {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .count-wrap .number-btn {
+    width: 96px;
+    padding: 4px 6px;
+  }
+
+  .count-wrap .number-btn .digit {
+    font-size: 40px;
   }
 
   .count-field {
-    min-height: 160px;
+    min-height: 0;
   }
 }
 
@@ -882,6 +949,11 @@ a:focus-visible {
   font-weight: 900;
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
+}
+
+.abc-tile.light {
+  color: #5d4037;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5);
 }
 
 .abc-overlay {
@@ -1407,6 +1479,26 @@ a:focus-visible {
   height: 28px;
 }
 
+.set-btn {
+  flex: none;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #e3f2fd;
+  color: #0d47a1;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.set-btn:disabled {
+  opacity: 0.7;
+}
+
+.set-btn.done {
+  opacity: 1;
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
 .danger {
   margin-top: 14px;
   padding: 12px 16px;
@@ -1703,4 +1795,149 @@ a:focus-visible {
 
 .talk-wrap .mic-btn:not(.listening) .mic-icon {
   animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* ---- Phones held sideways: ABC, Race, Talk Time, Dino Dig ------------------------- */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  /* ABC: all 26 letters on one screen, 9 across. */
+  .abc-grid {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 8px;
+    padding-bottom: 6px;
+    max-width: calc((100dvh - 110px) / 3 * 9 + 64px);
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .abc-tile {
+    font-size: clamp(28px, 9vh, 44px);
+    border-radius: 16px;
+  }
+
+  /* Race: the track down the left at full height; lights, status and GO on the right. */
+  .race-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-rows: auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 10px;
+  }
+
+  .race-wrap .track {
+    --car: clamp(60px, 26vh, 150px);
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .race-wrap .lights,
+  .race-wrap .race-status,
+  .race-wrap .go-btn,
+  .race-wrap .again-row {
+    grid-column: 2;
+    justify-self: center;
+  }
+
+  .race-wrap .lights i {
+    width: 34px;
+    height: 34px;
+  }
+
+  .race-wrap .race-status {
+    font-size: 30px;
+  }
+
+  .race-wrap .go-btn {
+    min-width: 0;
+    padding: 14px 28px;
+    font-size: 34px;
+  }
+
+  /* Talk Time: the picture on the left, the word, mic and buttons on the right. */
+  .talk-wrap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    column-gap: 20px;
+    row-gap: 6px;
+  }
+
+  .talk-wrap > .talk-stage {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+  }
+
+  .talk-wrap > :not(.talk-stage) {
+    grid-column: 2;
+  }
+
+  .talk-pic,
+  .talk-hello {
+    width: min(42vw, 66vh, 300px);
+  }
+
+  .talk-pic .pic.emoji {
+    font-size: min(30vw, 46vh, 220px);
+  }
+
+  .talk-wrap .big-word {
+    font-size: clamp(28px, 9vh, 48px);
+  }
+
+  .mic-slot {
+    min-height: 92px;
+  }
+
+  .mic-btn,
+  .mic-btn .mic-icon {
+    width: 84px;
+    height: 84px;
+  }
+
+  .mic-btn .mic-icon {
+    font-size: 44px;
+  }
+
+  .round-btn.yes.big {
+    width: 84px;
+    height: 84px;
+    font-size: 44px;
+  }
+
+  .talk-controls .round-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 30px;
+  }
+
+  .chip {
+    width: 60px;
+    height: 60px;
+  }
+
+  /* Dino Dig: the pit on the left, the word and "Again!" on the right. */
+  .dig-wrap {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-content: center;
+    column-gap: 24px;
+  }
+
+  .dig-pit {
+    grid-row: 1 / span 2;
+    width: min(56vw, 74vh, 560px);
+  }
+
+  .dig-wrap .big-word {
+    align-self: end;
+  }
+
+  .dig-wrap .go-btn {
+    align-self: start;
+    min-width: 0;
+  }
 }

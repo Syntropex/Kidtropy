@@ -4,7 +4,7 @@
 import { speak } from "../lib/speech";
 import { sfx } from "../lib/sfx";
 import { settings } from "../lib/store";
-import { bounce, h, makeDeck, pic, pool, reward, shuffle, wait, wiggle } from "../lib/ui";
+import { bounce, h, icon, makeDeck, pic, pool, reward, shuffle, wait, wiggle } from "../lib/ui";
 import { line } from "../voice/lines";
 import type { Game } from "./types";
 
@@ -21,8 +21,21 @@ export const count: Game = {
     const field = h("div", { class: "count-field" });
     const tally = h("div", { class: "tally", "aria-live": "polite" });
     const answers = h("div", { class: "number-row" });
-    root.replaceChildren(h("div", { class: "count-wrap" }, tally, field, answers));
+    // 🔊 says the current instruction again ("Let's count the cars!", then "How many cars?").
+    let instruction = "";
+    const hear = h("button", { class: "round-btn count-hear", "aria-label": "Hear it again", onclick: () => instruction && speak(instruction) }, icon("🔊"));
+    root.replaceChildren(h("div", { class: "count-wrap" }, h("div", { class: "count-top" }, hear, tally, h("span", { class: "count-spacer" })), field, answers));
     let round = 0;
+
+    // Each thing is sized from the field's real size, so they never overlap (also sideways).
+    let grid = { cols: 2, rows: 2 };
+    const fitThings = () => {
+      const cell = Math.min(field.clientWidth / grid.cols, field.clientHeight / grid.rows);
+      field.style.setProperty("--size", `${Math.max(40, Math.min(180, cell * 0.78))}px`);
+    };
+    const ro = new ResizeObserver(fitThings);
+    ro.observe(field);
+    scene.signal.addEventListener("abort", () => ro.disconnect());
 
     async function play() {
       const id = ++round;
@@ -36,9 +49,12 @@ export const count: Game = {
       field.replaceChildren();
       field.dataset.n = String(total);
 
-      // Scatter them on a loose grid so nothing overlaps.
-      const cols = total <= 4 ? 2 : total <= 6 ? 3 : 4;
+      // Scatter them on a loose grid so nothing overlaps; wide fields get more columns.
+      const wide = field.clientWidth > field.clientHeight * 1.6;
+      const cols = wide ? (total <= 3 ? total : total <= 8 ? Math.ceil(total / 2) : 5) : total <= 4 ? 2 : total <= 6 ? 3 : 4;
       const rows = Math.ceil(total / cols);
+      grid = { cols, rows };
+      fitThings();
       const cells = shuffle([...Array(cols * rows).keys()]).slice(0, total);
       cells.forEach((cell, i) => {
         const c = cell % cols;
@@ -46,7 +62,6 @@ export const count: Game = {
         const b = h("button", { class: "count-thing pop-in", "aria-label": item.name }, pic(item));
         b.style.left = `${((c + 0.5) / cols) * 100}%`;
         b.style.top = `${((r + 0.5) / rows) * 100}%`;
-        b.style.setProperty("--size", `${Math.min(30, 80 / Math.max(cols, rows + 0.5))}vmin`);
         b.style.animationDelay = `${i * 70}ms`;
         b.onclick = () => {
           if (b.classList.contains("counted") || !live()) return;
@@ -65,7 +80,8 @@ export const count: Game = {
       async function finished() {
         await wait(600);
         if (!live()) return;
-        await speak(line.countAsk(item, total));
+        instruction = line.countAsk(item);
+        await speak(instruction);
         if (!live()) return;
         const opts = new Set([total]);
         while (opts.size < 3) {
@@ -98,7 +114,8 @@ export const count: Game = {
       }
 
       await wait(300);
-      if (live()) await speak(line.countStart(item));
+      instruction = line.countStart(item);
+      if (live()) await speak(instruction);
     }
 
     void play();

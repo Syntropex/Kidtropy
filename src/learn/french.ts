@@ -7,7 +7,7 @@
  * words at a time ("In French, cat is... le chat. Say it with me!").
  */
 import { byId } from "../data/items";
-import { h, pickOne, shuffle } from "../lib/ui";
+import { h, makeDeck, pickOne, shuffle } from "../lib/ui";
 import { cap } from "../voice/lines";
 import { shape2d } from "./math-art";
 import type { Choice, Grade, Lesson, LessonStep, Question, Skill } from "./types";
@@ -21,6 +21,8 @@ interface Word {
   glyph?: string;
   color?: string;
   num?: number;
+  /** English names of words whose picture also shows this one: never offered together. */
+  not?: string[];
 }
 
 const ANIMALS: Word[] = [
@@ -35,7 +37,7 @@ const ANIMALS: Word[] = [
   { fr: "le lion", en: "lion", item: "lion" },
   { fr: "l'éléphant", en: "elephant", item: "elephant" },
   { fr: "le poisson", en: "fish", glyph: "🐟" },
-  { fr: "l'oiseau", en: "bird", item: "bird" },
+  { fr: "l'oiseau", en: "bird", item: "bird", not: ["duck", "chicken"] },
   { fr: "le lapin", en: "bunny", item: "rabbit" },
   { fr: "la souris", en: "mouse", item: "mouse" },
   { fr: "le singe", en: "monkey", item: "monkey" },
@@ -74,7 +76,7 @@ const numbers = (to: number): Word[] => Array.from({ length: to }, (_, i) => ({ 
 
 const VEHICLES: Word[] = [
   { fr: "la voiture", en: "car", item: "car" },
-  { fr: "le camion", en: "truck", item: "delivery" },
+  { fr: "le camion", en: "truck", item: "delivery", not: ["fire truck"] },
   { fr: "le bus", en: "bus", item: "bus" },
   { fr: "le train", en: "train", item: "train" },
   { fr: "l'avion", en: "airplane", item: "airplane" },
@@ -110,7 +112,8 @@ const BODY: Word[] = [
   { fr: "la main", en: "hand", glyph: "✋" },
   { fr: "la jambe", en: "leg", glyph: "🦵" },
   { fr: "les dents", en: "teeth", glyph: "🦷" },
-  { fr: "les cheveux", en: "hair", glyph: "💇" },
+  // The hair picture is a whole face, so it also shows eyes, a nose, a mouth and ears.
+  { fr: "les cheveux", en: "hair", glyph: "💇", not: ["eyes", "nose", "mouth", "ears"] },
 ];
 
 const FAMILY: Word[] = [
@@ -161,9 +164,10 @@ function slideView(w: Word): HTMLElement {
   return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-pic" }, view(w)), word);
 }
 
-function question(words: Word[], pool: Word[] = words): Question {
-  const target = pickOne(words);
-  const others = shuffle(pool.filter((w) => w !== target)).slice(0, 2);
+const clash = (a: Word, b: Word) => !!(a.not?.includes(b.en) || b.not?.includes(a.en));
+
+function question(words: Word[], pool: Word[] = words, target: Word = pickOne(words)): Question {
+  const others = shuffle(pool.filter((w) => w !== target && !clash(target, w))).slice(0, 2);
   const options = shuffle([target, ...others]);
   return {
     prompt: findPrompt(target),
@@ -199,9 +203,12 @@ function lesson(id: string, grade: Grade, title: string, icon: string, topic: st
     title,
     icon,
     steps: () => {
-      const steps: LessonStep[] = [{ say: intro, show: () => h("div", { class: "lesson-pic" }, glyphPic("🥐")) }];
+      // The intro shows the lesson's own picture (a cat for animals, a car for things that go).
+      const steps: LessonStep[] = [{ say: intro, show: () => h("div", { class: "lesson-pic" }, glyphPic(icon)) }];
       for (const w of words) steps.push({ say: `${FR_SAY.inFrench(w.en)} ${fr(w)} ${FR_SAY.sayIt} ${fr(w)}`, show: () => slideView(w) });
-      steps.push({ practice: skillId, count: Math.min(5, words.length + 1), make: () => question(words, pool) });
+      // Practice goes through the words just taught, no repeats until each has come up.
+      const next = makeDeck(() => words, words.length - 1);
+      steps.push({ practice: skillId, count: Math.min(5, words.length + 1), make: () => question(words, pool, next()) });
       return steps;
     },
     lines: () => [intro, ...wordLines(words)],

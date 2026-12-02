@@ -47,7 +47,7 @@ Right answers earn ⭐ stars, and every 5 stars unlocks a sticker for the sticke
 
 ## Tips for parents
 
-- **Install it like an app.** iPhone/iPad: Safari → Share → *Add to Home Screen*. Android: Chrome → ⋮ → *Install app*. It then runs full screen and works offline (except listening).
+- **Install it like an app.** iPhone/iPad: Safari → Share → *Add to Home Screen*. Android: Chrome → ⋮ → *Install app*. It then runs full screen and works offline once it has opened online (everything but listening). Kidtropy's recorded voice (about 50 MB) is saved for offline play only when a grown-up taps **Save** on the Grown-ups page; until then the device's own voice talks when there's no internet.
 - **Guided Access** (iOS Settings → Accessibility) keeps a toddler inside the app.
 - **Talk Time listening** uses the browser's speech recognition. It works in Safari on iPhone/iPad (iOS 14.5+) and Chrome on Android. Kids' voices are hard for computers, so matching is very forgiving, and there's always a 👍 button when the computer misses a right answer. Without a microphone it still works as a "say it out loud" picture quiz.
 
@@ -64,7 +64,7 @@ npm test         # unit tests (speech matching, catalog)
 npm run build    # static site in dist/
 ```
 
-Plain TypeScript and Vite with no UI framework: the app code is about 30 KB gzipped. Voice clips, pictures and sounds load as needed and are cached for offline play.
+Plain TypeScript and Vite with no UI framework: the app code is about 30 KB gzipped. The service worker (`public/sw.js`) saves the app, pictures and sounds when it installs (the build lists them in `precache.json`); voice clips load as needed and can be saved for offline play from the Grown-ups page (`src/lib/offline.ts`).
 
 ### Voice, pictures and sounds
 
