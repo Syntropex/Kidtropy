@@ -55,14 +55,16 @@ const COLORS: Word[] = [
   { fr: "marron", en: "brown", color: "#8d6e63" },
 ];
 
+// Each picture means one word only: the sun says "good day" (bonjour is "good day"),
+// waving is bye-bye, a present gets a thank you, and hands together ask nicely.
 const HELLO: Word[] = [
-  { fr: "bonjour", en: "hello", glyph: "👋" },
-  { fr: "au revoir", en: "goodbye", glyph: "🚪" },
-  { fr: "merci", en: "thank you", glyph: "🙏" },
+  { fr: "bonjour", en: "hello", glyph: "🌞" },
+  { fr: "au revoir", en: "goodbye", glyph: "👋" },
+  { fr: "merci", en: "thank you", glyph: "🎁" },
   { fr: "oui", en: "yes", glyph: "👍" },
   { fr: "non", en: "no", glyph: "👎" },
   { fr: "bonne nuit", en: "good night", glyph: "🌙" },
-  { fr: "s'il te plaît", en: "please", glyph: "🥺" },
+  { fr: "s'il te plaît", en: "please", glyph: "🙏" },
 ];
 
 const NUMBER_WORDS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
@@ -230,7 +232,7 @@ function countingLesson(id: string, grade: Grade, to: number, skillId: string): 
 }
 
 export const FRENCH_SKILLS: Skill[] = [
-  skill("fr-hello", "prek", "Bonjour!", "👋", HELLO),
+  skill("fr-hello", "prek", "Bonjour!", "🌞", HELLO),
   skill("fr-animals", "prek", "French Animals", "🐱", ANIMALS),
   skill("fr-colors", "prek", "French Colors", "🎨", COLORS),
   skill("fr-numbers-5", "prek", "French 1-2-3", "🔢", numbers(5)),
@@ -243,7 +245,7 @@ export const FRENCH_SKILLS: Skill[] = [
 ];
 
 export const FRENCH_LESSONS: Lesson[] = [
-  lesson("fr-l-hello", "prek", "French Hello", "👋", "hello and goodbye", HELLO, "fr-hello", HELLO),
+  lesson("fr-l-hello", "prek", "French Hello", "🌞", "hello and goodbye", HELLO, "fr-hello", HELLO),
   lesson("fr-l-animals-1", "prek", "French Animals 1", "🐱", "animals", ANIMALS.slice(0, 8), "fr-animals", ANIMALS),
   lesson("fr-l-animals-2", "prek", "French Animals 2", "🦁", "more animals", ANIMALS.slice(8), "fr-animals", ANIMALS),
   lesson("fr-l-colors", "prek", "French Colors", "🎨", "colors", COLORS, "fr-colors", COLORS),
