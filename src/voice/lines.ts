@@ -21,6 +21,7 @@ export const ASK = ["What is this?", "What's this one?", "Ooh! What is it?", "Ca
 export const TALK_YES = ["Yes!", "You got it!", "That's right!", "Great job!", "Wow, you're so smart!", "Yay!"];
 export const FIND_YES = ["Yes!", "You found it!", "Great job!", "Woo hoo!"];
 export const COLOR_YES = ["Yes!", "Great job!", "You did it!"];
+export const MATCH_YES = ["It's a match!", "You found a pair!", "They match!", "Matching!"];
 export const GO = ["Go go go!", "Go! Tap tap tap!"];
 export const REVEAL_LEADS = ["Here's a hint!", "Did you say it?", "Hmm!", "Good try!"];
 export const HINT_LEADS = ["Ooh, good try!", "I'm listening!"];
@@ -57,6 +58,9 @@ export const SAY = {
   digFirst: "Something is buried in the dirt! Rub with your finger to dig it up!",
   digAgain: "Dig, dig, dig! What's down there?",
   pickCar: "Pick your race car!",
+  matchIntro: "Tap a card to peek! Can you find the two that match?",
+  matchTry: "Not a match. Try again!",
+  matchAll: "You matched them all! Great memory!",
   ready: "Ready...",
   set: "Set...",
   won: "You won! First place! You get the trophy!",
@@ -202,7 +206,7 @@ export function allLines(extraItems: Item[] = [], letterWords: [string, string][
   const out: string[] = [];
   const add = (...s: string[]) => out.push(...s);
 
-  add(...Object.values(SAY), ...ASK, ...TALK_YES, ...FIND_YES, ...COLOR_YES, ...GO, ...JOKES);
+  add(...Object.values(SAY), ...ASK, ...TALK_YES, ...FIND_YES, ...MATCH_YES, ...COLOR_YES, ...GO, ...JOKES);
   for (const id of Object.keys(THEME_SAY)) add(line.theme(id, true), line.theme(id, false));
   for (let n = 1; n <= 10; n++) add(line.number(n), line.countWin(n), line.countWrong(n));
   for (let n = 1; n <= 3; n++) add(line.place(n));

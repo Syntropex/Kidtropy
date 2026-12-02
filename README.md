@@ -28,6 +28,7 @@ Pick a grade at the top of the home screen. Each grade has five sections:
 |---|---|---|
 | 🗣️ | **Talk Time** | *What is it?* Kidtropy shows a picture, asks what it is, and **listens** for the answer, a bit like talking to a smart speaker. *Show me!*: the kid says "dinosaur!" or "excavator!" and Kidtropy shows it and tells a fun fact. Also knows a few jokes. |
 | 👆 | **Find It** | "Tap the cement mixer!" or "Who says moo?" (vocabulary, listening) |
+| 🧠 | **Match Up** | Flip two cards to find the pairs. Each card says its name when it turns over. Starts with 2 pairs and grows to 6 (memory, matching, vocabulary) |
 | 🔢 | **Count It** | Tap each digger to count it out loud, then pick how many (counting 1–10) |
 | 🎨 | **Colors** | "Tap the blue truck!" |
 | 🦴 | **Dino Dig** | Rub the dirt away with a finger to dig up dinosaurs and fossils |

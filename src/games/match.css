@@ -1,0 +1,73 @@
+/* ---- Match Up ---------------------------------------------------------------- */
+
+.match-board {
+  --reserved: 150px; /* just the header: there is no prompt button */
+  perspective: 900px;
+}
+
+.m-card {
+  width: var(--cell);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--radius);
+  background: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.m-card.up .m-inner {
+  transform: rotateY(180deg);
+}
+
+.m-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.m-back {
+  background: repeating-linear-gradient(45deg, #00acc1 0 14px, #26c6da 14px 28px);
+  border: 5px solid #fff;
+}
+
+.m-back .ico,
+.m-back .ico-emoji {
+  width: 46%;
+  height: 46%;
+  font-size: calc(var(--cell) * 0.4);
+}
+
+.m-front {
+  background: var(--card);
+  transform: rotateY(180deg);
+  padding: calc(var(--cell) * 0.1);
+}
+
+.m-front .pic {
+  width: 100%;
+  height: 100%;
+}
+
+.m-front .pic.emoji {
+  font-size: calc(var(--cell) * 0.55);
+}
+
+.m-card.matched .m-front {
+  background: #fff9c4;
+  box-shadow: 0 0 0 5px #ffd600, var(--shadow);
+}
