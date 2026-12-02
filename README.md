@@ -104,7 +104,7 @@ Contributions are welcome! Keep it toddler-proof: big tap targets, everything sp
 The site is fully static and served by **Cloudflare Workers Static Assets** (see `wrangler.jsonc`), on the custom domain `kidtropy.syntropex.tech`.
 
 - **Manual:** `npx wrangler login && npm run deploy`
-- **Automatic:** `.github/workflows/deploy.yml` deploys every push to `main` once the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+- **Automatic:** `.github/workflows/deploy.yml` deploys every push to the repository's default branch (and can be run by hand from the Actions tab) once the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. Until they exist it builds nothing and deploys nothing.
 
 ## License
 
