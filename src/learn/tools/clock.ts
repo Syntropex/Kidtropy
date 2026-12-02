@@ -65,12 +65,15 @@ export const clock: Tool = {
         }),
       );
     }
-    for (let n = 1; n <= 12; n++) {
+    // Numbers go on top of the hands (added after them, below), so the number a
+    // hand points at always shows; the minute hand's knob sits out past them.
+    const nums = Array.from({ length: 12 }, (_, i) => {
+      const n = i + 1;
       const a = (n * 30 * Math.PI) / 180;
-      const txt = s("text", { x: Math.sin(a) * 70, y: -Math.cos(a) * 70, class: "num", fill: NUMBER_COLORS[n % NUMBER_COLORS.length] });
+      const txt = s("text", { x: Math.sin(a) * 68, y: -Math.cos(a) * 68, class: "num", fill: NUMBER_COLORS[n % NUMBER_COLORS.length] });
       txt.textContent = String(n);
-      face.append(txt);
-    }
+      return txt;
+    });
     const hand = (cls: string, len: number, width: number, knob: number) =>
       s(
         "g",
@@ -79,8 +82,8 @@ export const clock: Tool = {
         s("circle", { cx: 0, cy: -len, r: knob }),
       );
     const hourHand = hand("hour", 46, 11, 10);
-    const minHand = hand("minute", 78, 7, 9);
-    face.append(hourHand, minHand, s("circle", { r: 8, class: "pin" }));
+    const minHand = hand("minute", 87, 7, 8);
+    face.append(hourHand, minHand, ...nums, s("circle", { r: 8, class: "pin" }));
 
     const digital = h("div", { class: "t-digital", "aria-live": "polite" });
     const sayBtn = toolBtn("🔊", "Say the time", () => {

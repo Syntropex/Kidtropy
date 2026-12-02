@@ -512,8 +512,12 @@
   font-weight: 900;
   text-anchor: middle;
   dominant-baseline: central;
-  stroke: rgba(0, 0, 0, 0.15);
-  stroke-width: 0.6px;
+  /* A white halo, so a number reads even with a hand under it. */
+  stroke: #fff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  pointer-events: none;
 }
 
 .t-clock-face .hand {
@@ -749,7 +753,8 @@
 .t-fc-word {
   font-family: var(--t-font);
   font-weight: 700;
-  font-size: min(var(--ch) * 0.42, var(--cw) * 1.5 / var(--len));
+  /* About 0.75em per bold letter: "how" and "down" fit with room to spare. */
+  font-size: min(var(--ch) * 0.42, var(--cw) * 1.1 / (var(--len) + 0.8));
   line-height: 1.1;
   color: #283593;
 }
@@ -774,4 +779,96 @@
   background: #ffb300;
   border-radius: 99px;
   transition: width 0.3s;
+}
+
+/* ---- Phones held sideways --------------------------------------------------------
+   Little height: controls move to the sides so the board, card or chart keeps it. */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .t-btn {
+    width: 54px;
+    height: 54px;
+    font-size: 30px;
+  }
+
+  .t-chip,
+  .t-tab {
+    min-width: 56px;
+    height: 56px;
+    padding: 0 10px;
+    border-radius: 18px;
+    font-size: 22px;
+  }
+
+  /* Trace It: one row (board | buttons), smaller buttons and colours, so the
+     whole letter and all five colours are on screen. */
+  .t-trace-view {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .t-trace-view .t-bar {
+    gap: 12px;
+  }
+
+  .t-trace-view .t-bar-row {
+    max-width: 132px;
+    gap: 10px;
+  }
+
+  .t-trace-view .t-colors {
+    max-width: 150px;
+    gap: 8px;
+  }
+
+  .t-color {
+    width: 40px;
+    height: 40px;
+    border-width: 4px;
+  }
+
+  /* Flashcards: decks down the left, the card in the middle, arrows on the right. */
+  .t-flash {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    row-gap: 6px;
+  }
+
+  .t-flash .t-decks {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px;
+  }
+
+  .t-flash .t-fc-box {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .t-flash .t-fc-progress {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .t-flash .t-fc-nav {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  /* Number chart: the modes and play button down the left. */
+  .t-numbers {
+    flex-direction: row;
+  }
+
+  .t-numbers > .t-chips {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
 }

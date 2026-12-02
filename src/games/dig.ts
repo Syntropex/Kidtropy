@@ -79,9 +79,11 @@ export const dig: Game = {
       let found = false;
       let lastSound = 0;
 
+      // In the dirt's own drawing size (w x hgt), which stays put if the pit is
+      // resized by turning the device: the canvas is just shown bigger or smaller.
       const pos = (e: PointerEvent) => {
         const r = canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+        return { x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * hgt };
       };
 
       function scrape(p: { x: number; y: number }) {

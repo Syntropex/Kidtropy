@@ -2,7 +2,7 @@ import { ART } from "../art/art";
 import PICS from "../data/pics.json";
 import { byId, ITEMS, itemsFor, type Item } from "../data/items";
 import { sfx } from "./sfx";
-import { speak } from "./speech";
+import { holdSpeech, speak, whenQuiet } from "./speech";
 import { progress, saveProgress, settings } from "./store";
 import { line } from "../voice/lines";
 
@@ -141,7 +141,9 @@ const STARS_PER_STICKER = 5;
 
 /**
  * A correct answer! Confetti, a star, and every few stars a new sticker.
- * Resolves after any sticker celebration finishes.
+ * The sticker pops up once the praise has been said (never over it), and only
+ * if the child is still on the screen that earned it; if they left, the sticker
+ * is still theirs, just without the popup. Resolves after the celebration.
  */
 export async function reward(from?: Element | null): Promise<void> {
   sfx.correct();
@@ -151,8 +153,12 @@ export async function reward(from?: Element | null): Promise<void> {
   updateStarCount();
   flyStar(from);
   if (progress.stars % STARS_PER_STICKER === 0) {
-    await wait(700);
-    await stickerPopup();
+    const item = awardSticker();
+    await wait(700); // let the praise start
+    await whenQuiet();
+    await wait(250);
+    if (from && !from.isConnected) return;
+    await stickerPopup(item);
   }
 }
 
@@ -178,23 +184,34 @@ export function updateStarCount() {
   document.querySelectorAll(".star-count .n").forEach((n) => (n.textContent = String(progress.stars)));
 }
 
-async function stickerPopup() {
+/** Pick the next sticker (one they don't have, from their themes if possible) and keep it. */
+function awardSticker(): Item {
   const owned = new Set(progress.stickers);
   const notOwned = ITEMS.filter((i) => !owned.has(i.id));
   const themed = pool().filter((i) => !owned.has(i.id));
   const item = pickOne(themed.length ? themed : notOwned.length ? notOwned : ITEMS);
   if (!owned.has(item.id)) progress.stickers.push(item.id);
   saveProgress();
+  return item;
+}
 
+/** Show the new sticker. Other speech waits until it closes (a tap anywhere, or 6 seconds). */
+function stickerPopup(item: Item) {
+  const release = holdSpeech();
   return new Promise<void>((resolve) => {
+    let closed = false;
     const close = () => {
+      if (closed) return;
+      closed = true;
+      clearTimeout(timer);
       overlay.classList.add("leaving");
       setTimeout(() => overlay.remove(), 250);
+      release();
       resolve();
     };
     const overlay = h(
       "div",
-      { class: "overlay sticker-pop", role: "dialog", "aria-label": "New sticker" },
+      { class: "overlay sticker-pop", role: "dialog", "aria-label": "New sticker", onclick: close },
       h(
         "button",
         { class: "sticker-card", onclick: close, "aria-label": `New sticker: ${item.name}. Tap to keep playing.` },
@@ -206,8 +223,15 @@ async function stickerPopup() {
     document.body.append(overlay);
     sfx.sticker();
     confetti(80);
-    void speak(line.newSticker(item));
-    setTimeout(() => close(), 6000);
+    void speak(line.newSticker(item), { held: true });
+    const timer = setTimeout(close, 6000);
+    // Leaving the screen removes the overlay: let speech go and finish.
+    new MutationObserver((_, mo) => {
+      if (!overlay.isConnected) {
+        mo.disconnect();
+        close();
+      }
+    }).observe(document.body, { childList: true });
   });
 }
 

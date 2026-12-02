@@ -97,6 +97,18 @@ export const MSAY = {
 // ---------------------------------------------------------------------------
 // Pre-K
 
+/** "Tap the circle!" with three shapes picked from `from`. */
+function shapeQuestion(from: readonly Shape2D[]): Question {
+  const opts = shuffle([...from]).slice(0, 3);
+  const target = pickOne(opts);
+  const colors = shuffle(BRIGHT);
+  return {
+    prompt: MSAY.tapShape(target),
+    praise: SHAPE_FACTS[target],
+    choices: opts.map((s, i) => ({ label: s, view: () => art(shape2d(s, colors[i])), correct: s === target, say: MSAY.thatsShape(s) })),
+  };
+}
+
 const shapes: Skill = {
   id: "shapes",
   grade: "prek",
@@ -104,16 +116,7 @@ const shapes: Skill = {
   title: "Shapes",
   icon: "🔺",
   intro: "Let's find shapes!",
-  make: () => {
-    const opts = shuffle([...SHAPES_2D]).slice(0, 3) as Shape2D[];
-    const target = pickOne(opts);
-    const colors = shuffle(BRIGHT);
-    return {
-      prompt: MSAY.tapShape(target),
-      praise: SHAPE_FACTS[target],
-      choices: opts.map((s, i) => ({ label: s, view: () => art(shape2d(s, colors[i])), correct: s === target, say: MSAY.thatsShape(s) })),
-    };
-  },
+  make: () => shapeQuestion(SHAPES_2D),
   lines: () => SHAPES_2D.flatMap((s) => [MSAY.tapShape(s), MSAY.thatsShape(s), SHAPE_FACTS[s]]),
 };
 
@@ -639,7 +642,8 @@ const shapeLesson: Lesson = {
   icon: "🔺",
   steps: () => [
     ...SHAPES_2D.slice(0, 6).map((s, i) => ({ say: `${L.shapeIs(s)} ${SHAPE_FACTS[s]}`, show: show(h("div", { class: "lesson-pic" }, art(shape2d(s, BRIGHT[i % BRIGHT.length])))) })),
-    { practice: "shapes", count: 4 },
+    // Practice only the six shapes the lesson just showed.
+    { practice: "shapes", count: 4, make: () => shapeQuestion(SHAPES_2D.slice(0, 6)) },
   ],
   lines: () => SHAPES_2D.map((s) => `${L.shapeIs(s)} ${SHAPE_FACTS[s]}`),
 };

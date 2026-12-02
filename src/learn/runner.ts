@@ -11,10 +11,13 @@ import type { Lesson, Question, Skill } from "./types";
 
 type Mode = "practice" | "quiz";
 
-/** Avoid asking the exact same question twice in a row. */
+/** The right answer's label, to tell two questions apart when the prompt is the same ("How many cars?"). */
+const answerOf = (q: Question) => q.choices.find((c) => c.correct)?.label;
+
+/** Avoid asking the same question (same prompt and same answer) twice in a row. */
 function fresh(make: () => Question, last?: Question): Question {
   let q = make();
-  for (let i = 0; i < 6 && last && q.prompt === last.prompt && q.show === undefined; i++) q = make();
+  for (let i = 0; i < 8 && last && q.prompt === last.prompt && answerOf(q) === answerOf(last); i++) q = make();
   return q;
 }
 
@@ -26,7 +29,8 @@ function fresh(make: () => Question, last?: Question): Question {
 export function ask(scene: Scene, host: HTMLElement, q: Question, mode: Mode, skillId?: string, preface = ""): Promise<boolean> {
   return new Promise((resolve) => {
     const n = q.choices.length;
-    const prompt = h("button", { class: "prompt-btn", "aria-label": "Hear it again", onclick: () => speak(q.prompt) }, icon("🔊"));
+    // Once answered, the 🔊 button stays quiet so it can't cut the praise short.
+    const prompt = h("button", { class: "prompt-btn", "aria-label": "Hear it again", onclick: () => !done && speak(q.prompt) }, icon("🔊"));
     const grid = h("div", { class: `choice-grid q-${q.style ?? "pics"}` });
     choiceGrid(grid, n);
     let firstTry = true;
@@ -42,14 +46,16 @@ export function ask(scene: Scene, host: HTMLElement, q: Question, mode: Mode, sk
           bounce(b);
           b.classList.add("right");
           grid.querySelectorAll(".choice").forEach((x) => x !== b && x.classList.add("fade"));
+          let celebrated: Promise<void> = Promise.resolve();
           if (mode === "practice") {
-            void reward(b);
+            celebrated = reward(b); // a sticker, if due, pops up after the praise
             if (skillId) notePractice(skillId);
           } else {
             sfx.correct();
             confetti(18, center(b));
           }
           await speak(`${pickOne(PRAISE)} ${q.praise ?? ""}`);
+          await celebrated;
           if (scene.alive()) resolve(firstTry);
         } else if (mode === "practice") {
           firstTry = false;
@@ -71,9 +77,34 @@ export function ask(scene: Scene, host: HTMLElement, q: Question, mode: Mode, sk
       return b;
     });
     grid.append(...buttons);
-    host.replaceChildren(h("div", { class: "q-wrap" }, prompt, q.show ? h("div", { class: "q-show" }, q.show()) : "", grid));
+    const area = h("div", { class: "q-choices" }, grid);
+    host.replaceChildren(h("div", { class: "q-wrap" }, prompt, q.show ? h("div", { class: "q-show" }, q.show()) : "", area));
+    fitChoices(area, grid);
     void speak(`${preface} ${q.prompt}`);
   });
+}
+
+/**
+ * Size the answer buttons to the room left in `area`: as big as fits, up to 300px.
+ * Re-fits when the room changes (rotating the device) and stops once the question is gone.
+ */
+function fitChoices(area: HTMLElement, grid: HTMLElement) {
+  const fit = () => {
+    if (!area.isConnected) return ro?.disconnect();
+    const cs = getComputedStyle(grid);
+    const cols = Number(cs.getPropertyValue("--cols")) || 2;
+    const rows = Number(cs.getPropertyValue("--rows")) || 1;
+    const gap = parseFloat(cs.columnGap) || 12;
+    const box = area.getBoundingClientRect();
+    const w = box.width - 2; // a little slack so rounding never wraps a row
+    const hgt = box.height - 10; // room for the buttons' shadow
+    if (w <= 0 || hgt <= 0) return;
+    const cell = Math.max(64, Math.min((w - (cols - 1) * gap) / cols, (hgt - (rows - 1) * gap) / rows, 300));
+    grid.style.setProperty("--cell", `${Math.floor(cell)}px`);
+  };
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+  ro?.observe(area);
+  fit();
 }
 
 function center(el: Element) {
@@ -150,8 +181,16 @@ export async function runLesson(scene: Scene, lesson: Lesson, skills: Map<string
     if ("say" in step) {
       replay.classList.remove("hidden");
       host.replaceChildren(h("div", { class: "lesson-card pop-in" }, step.show ? step.show() : ""));
-      replay.onclick = () => speak(step.say);
-      await speak(step.say);
+      // 🔊 says the slide again from the start; the lesson moves on only after the
+      // last telling has finished (a replay used to cut the slide short).
+      let telling = speak(step.say);
+      replay.onclick = () => (telling = speak(step.say));
+      let heard: Promise<void>;
+      do {
+        heard = telling;
+        await heard;
+      } while (heard !== telling && scene.alive());
+      replay.onclick = null;
       await wait(700);
     } else {
       replay.classList.add("hidden");

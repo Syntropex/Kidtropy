@@ -8,11 +8,20 @@ import type { Scene } from "../games/types";
 
 export type Grade = "prek" | "k" | "g1";
 
+/**
+ * The grades Kidtropy offers: Pre-K and Kindergarten (ages about 3 to 6).
+ *
+ * 1st grade ("g1") is parked: its skills, lessons and voice clips stay in the code
+ * because they are the first lessons of Syntropex Academy's Elementary section,
+ * but Kidtropy no longer lists them or opens them.
+ */
 export const GRADES: { id: Grade; label: string; short: string; color: string; say: string }[] = [
   { id: "prek", label: "Pre-K", short: "Pre-K", color: "#ff7043", say: "Pre-K!" },
   { id: "k", label: "Kindergarten", short: "K", color: "#7e57c2", say: "Kindergarten!" },
-  { id: "g1", label: "1st Grade", short: "1st", color: "#26a69a", say: "First grade!" },
 ];
+
+/** True for a grade Kidtropy shows (not a parked one). */
+export const gradeShown = (g: Grade): boolean => GRADES.some((x) => x.id === g);
 
 export type Area = "math" | "reading" | "world" | "french";
 

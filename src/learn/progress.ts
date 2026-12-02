@@ -1,5 +1,5 @@
 /** Practice counts and quiz scores per skill, stored on this device only. */
-import type { Grade } from "./types";
+import { gradeShown, type Grade } from "./types";
 
 export interface SkillRecord {
   practiced: number; // correct practice answers
@@ -21,7 +21,12 @@ interface Store {
 function load(): Store {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { grade: "prek", skills: {}, ...JSON.parse(raw) };
+    if (raw) {
+      const s: Store = { grade: "prek", skills: {}, ...JSON.parse(raw) };
+      // Someone who had picked 1st grade (now parked) lands on Kindergarten.
+      if (!gradeShown(s.grade)) s.grade = "k";
+      return s;
+    }
   } catch {
     /* ignore */
   }

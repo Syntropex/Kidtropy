@@ -5,9 +5,10 @@ import { grade, record, resetLearning, setGrade, starsFor } from "./learn/progre
 import { lessonById, lessonsFor, skillById, skillsFor, toolById, toolsFor } from "./learn/registry";
 import { runLesson, runPractice, runQuiz } from "./learn/runner";
 import { LEARN_SAY } from "./learn/say";
-import { GRADES, type Grade } from "./learn/types";
+import { GRADES, gradeShown, type Grade } from "./learn/types";
 import { sfx, unlockAudio } from "./lib/sfx";
-import { cancelListening, micSupported, resetVoice, speak, stopSpeaking, unlockSpeech, voices } from "./lib/speech";
+import { cancelListening, micSupported, releaseHold, resetVoice, speak, stopSpeaking, unlockSpeech, voices } from "./lib/speech";
+import { canSaveOffline, saveVoice, voiceSaved } from "./lib/offline";
 import { progress, resetProgress, saveSettings, settings } from "./lib/store";
 import { line, SAY } from "./voice/lines";
 import { bounce, h, icon, pic, stickerItems, updateStarCount } from "./lib/ui";
@@ -25,7 +26,9 @@ function header(opts: { back?: boolean; title?: string; icon?: string } = {}) {
     opts.back
       ? h("a", { class: "home-btn", href: "#/", "aria-label": "Home", onclick: () => sfx.tap() }, icon("🏠"))
       : h("div", { class: "logo", "aria-label": "Kidtropy" }, h("span", { class: "logo-mark" }, icon("🚜")), h("span", { class: "logo-text" }, "Kidtropy")),
-    opts.title ? h("div", { class: "title" }, opts.icon ? icon(opts.icon) : "", opts.title) : h("div", { class: "spacer" }),
+    opts.title
+      ? h("div", { class: `title${opts.title.length > 13 ? " long" : ""}` }, opts.icon ? icon(opts.icon) : "", h("span", { class: "title-text" }, opts.title))
+      : h("div", { class: "spacer" }),
     h("a", { class: "star-count", href: "#/stickers", "aria-label": "My stickers" }, icon("⭐"), h("span", { class: "n" }, String(progress.stars))),
   );
 }
@@ -211,9 +214,12 @@ function sectionTiles(section: Section, g: Grade): HTMLElement {
       return grid(...toolsFor(g).map((t, i) => tile(`#/tool/${t.id}`, t.title, t.icon, "#26a69a", i)));
     case "quiz":
       return byArea(skillsFor(g), (s, i) => {
+          // A quiz never taken shows no star slots; once taken, its best score's stars (even none).
           const r = record(s.id);
-          const stars = r.quizzes ? starsFor(r.best) : 0;
-          const badge = h("span", { class: "tile-stars", "aria-label": `${stars} stars` }, ...[0, 1, 2].map((k) => h("i", { class: k < stars ? "on" : "" })));
+          const stars = starsFor(r.best);
+          const badge = r.quizzes
+            ? h("span", { class: "tile-stars", "aria-label": `${stars} stars` }, ...[0, 1, 2].map((k) => h("i", { class: k < stars ? "on" : "" })))
+            : undefined;
           return tile(`#/quiz/${s.id}`, s.title, s.icon, AREA_COLORS[s.area], i, badge);
         });
   }
@@ -310,6 +316,41 @@ function grownups() {
     saveSettings();
   };
 
+  // Kidtropy's recorded voice for offline play (the rest of the app saves itself).
+  const offlineHelp = h("small", {}, "");
+  const offlineBtn = h("button", { class: "set-btn" }, "Save");
+  const offlineRow = h("div", { class: "set-row" }, h("span", { class: "set-label" }, "Kidtropy's voice offline", offlineHelp), offlineBtn);
+  const showSaved = async () => {
+    const { saved, total } = await voiceSaved();
+    if (saved >= total) {
+      offlineHelp.textContent = "Saved on this device: Kidtropy talks even without internet.";
+      offlineBtn.textContent = "Saved ✓";
+      offlineBtn.disabled = true;
+      offlineBtn.classList.add("done");
+    } else {
+      offlineHelp.textContent = saved
+        ? `${Math.floor((saved / total) * 100)}% saved. About 50 MB in all.`
+        : "About 50 MB. Without it, the device's own voice talks when there's no internet.";
+    }
+  };
+  if (canSaveOffline()) {
+    void showSaved();
+    offlineBtn.onclick = async () => {
+      const ctl = new AbortController();
+      leave = ctl; // leaving the page stops the download; what was saved stays saved
+      offlineBtn.disabled = true;
+      offlineBtn.textContent = "Saving…";
+      const ok = await saveVoice((saved, total) => (offlineHelp.textContent = `Saving… ${Math.floor((saved / total) * 100)}%`), ctl.signal);
+      if (ctl.signal.aborted) return;
+      offlineBtn.disabled = false;
+      offlineBtn.textContent = "Save";
+      if (!ok) offlineHelp.textContent = "Some of it didn't save. Check the internet and tap Save again.";
+      else void showSaved();
+    };
+  } else {
+    offlineRow.classList.add("hidden");
+  }
+
   const reset = h("button", { class: "danger" }, "Reset stars, stickers & scores");
   reset.onclick = () => {
     if (confirm("Erase all stars, stickers and quiz scores on this device?")) {
@@ -324,7 +365,7 @@ function grownups() {
     "section",
     { class: "report" },
     h("h2", {}, "Progress"),
-    h("p", { class: "report-note" }, "Best quiz score out of 10, and how many practice answers they got right."),
+    h("p", { class: "report-note" }, "Best and latest quiz scores out of 10, and how many practice answers they got right."),
     ...GRADES.map((gr) =>
       h(
         "details",
@@ -333,7 +374,7 @@ function grownups() {
         h(
           "table",
           {},
-          h("tr", {}, h("th", {}, "Skill"), h("th", {}, "Best quiz"), h("th", {}, "Practice")),
+          h("tr", {}, h("th", {}, "Skill"), h("th", {}, "Best quiz"), h("th", {}, "Latest"), h("th", {}, "Practice")),
           ...skillsFor(gr.id).map((sk) => {
             const r = record(sk.id);
             const pct = r.quizzes ? Math.round((r.best / 10) * 100) : -1;
@@ -342,6 +383,7 @@ function grownups() {
               {},
               h("td", {}, sk.title),
               h("td", {}, r.quizzes ? h("span", { class: `score ${pct >= 80 ? "good" : pct >= 50 ? "ok" : "low"}` }, `${r.best}/10`) : "—"),
+              h("td", {}, r.quizzes ? `${r.last}/10` : "—"),
               h("td", {}, String(r.practiced || "—")),
             );
           }),
@@ -365,6 +407,7 @@ function grownups() {
         row("Sound effects", sfxBox),
         row("Choices in Find It & Colors", choices),
         row("Count It numbers", countMax),
+        offlineRow,
         reset,
       ),
       report,
@@ -376,7 +419,11 @@ function grownups() {
           "ul",
           {},
           h("li", {}, "Tap the theme bubbles on the home screen to pick what your kid loves (trucks, diggers, dinosaurs…). Pick none for everything."),
-          h("li", {}, "Install it: in Safari tap Share → Add to Home Screen. It then works full-screen and offline (except listening)."),
+          h(
+            "li",
+            {},
+            "Install it: in Safari tap Share → Add to Home Screen. It then works full-screen, and offline once it has opened online (all but listening). To keep Kidtropy's own voice offline too, tap Save next to “Kidtropy's voice offline” above.",
+          ),
           h("li", {}, "For focused play on iPad/iPhone, turn on Guided Access (Settings → Accessibility)."),
           h("li", {}, "In Talk Time, your kid taps the big microphone, then talks. Kids' voices are hard for computers to hear, so if they said it right and it didn't notice, tap 👍."),
           h("li", {}, "Talking needs microphone permission. On iPhone/iPad it also needs Siri & Dictation turned on (Settings → Siri, and Settings → General → Keyboard → Enable Dictation). Without it, Talk Time still works: say it out loud and tap 👍."),
@@ -420,20 +467,20 @@ function playScene(cls: string, title: string, glyph: string, start: (scene: Sce
 function learnRoute(kind: string, id: string): boolean {
   if (kind === "skill" || kind === "quiz") {
     const s = skillById.get(id);
-    if (!s) return false;
+    if (!s || !gradeShown(s.grade)) return false; // parked 1st-grade skills don't open, even from an old link
     if (kind === "skill") playScene("learn", s.title, s.icon, (scene) => void runPractice(scene, s));
     else playScene("learn", s.title, "✅", (scene) => void runQuiz(scene, s, () => route()));
     return true;
   }
   if (kind === "lesson") {
     const l = lessonById.get(id);
-    if (!l) return false;
+    if (!l || !gradeShown(l.grade)) return false;
     playScene("learn", l.title, l.icon, (scene) => void runLesson(scene, l, skillById));
     return true;
   }
   if (kind === "tool") {
     const t = toolById.get(id);
-    if (!t) return false;
+    if (!t || !t.grades.some(gradeShown)) return false;
     playScene(`tool tool-${t.id}`, t.title, t.icon, (scene) => t.start(scene));
     return true;
   }
@@ -449,6 +496,7 @@ export function route() {
   stopSpeaking();
   cancelListening();
   document.querySelectorAll("body > .overlay").forEach((o) => o.remove());
+  releaseHold();
 
   if (!unlocked) return startScreen();
   const id = location.hash.replace(/^#\/?/, "");
@@ -464,6 +512,9 @@ export function route() {
   } else if (id === "grownups") {
     grownups();
   } else {
+    // Anything else (an unknown or parked page, like an old 1st-grade link) is the home screen.
+    if (id) history.replaceState(null, "", "#/");
+    document.body.dataset.screen = "home";
     home();
     if (!sessionStorage.getItem("kidtropy.greeted")) {
       sessionStorage.setItem("kidtropy.greeted", "1");

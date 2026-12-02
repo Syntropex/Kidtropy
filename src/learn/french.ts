@@ -7,7 +7,7 @@
  * words at a time ("In French, cat is... le chat. Say it with me!").
  */
 import { byId } from "../data/items";
-import { h, pickOne, shuffle } from "../lib/ui";
+import { h, makeDeck, pickOne, shuffle } from "../lib/ui";
 import { cap } from "../voice/lines";
 import { shape2d } from "./math-art";
 import type { Choice, Grade, Lesson, LessonStep, Question, Skill } from "./types";
@@ -21,6 +21,8 @@ interface Word {
   glyph?: string;
   color?: string;
   num?: number;
+  /** English names of words whose picture also shows this one: never offered together. */
+  not?: string[];
 }
 
 const ANIMALS: Word[] = [
@@ -35,7 +37,7 @@ const ANIMALS: Word[] = [
   { fr: "le lion", en: "lion", item: "lion" },
   { fr: "l'éléphant", en: "elephant", item: "elephant" },
   { fr: "le poisson", en: "fish", glyph: "🐟" },
-  { fr: "l'oiseau", en: "bird", item: "bird" },
+  { fr: "l'oiseau", en: "bird", item: "bird", not: ["duck", "chicken"] },
   { fr: "le lapin", en: "bunny", item: "rabbit" },
   { fr: "la souris", en: "mouse", item: "mouse" },
   { fr: "le singe", en: "monkey", item: "monkey" },
@@ -55,14 +57,16 @@ const COLORS: Word[] = [
   { fr: "marron", en: "brown", color: "#8d6e63" },
 ];
 
+// Each picture means one word only: the sun says "good day" (bonjour is "good day"),
+// waving is bye-bye, a present gets a thank you, and hands together ask nicely.
 const HELLO: Word[] = [
-  { fr: "bonjour", en: "hello", glyph: "👋" },
-  { fr: "au revoir", en: "goodbye", glyph: "🚪" },
-  { fr: "merci", en: "thank you", glyph: "🙏" },
+  { fr: "bonjour", en: "hello", glyph: "🌞" },
+  { fr: "au revoir", en: "goodbye", glyph: "👋" },
+  { fr: "merci", en: "thank you", glyph: "🎁" },
   { fr: "oui", en: "yes", glyph: "👍" },
   { fr: "non", en: "no", glyph: "👎" },
   { fr: "bonne nuit", en: "good night", glyph: "🌙" },
-  { fr: "s'il te plaît", en: "please", glyph: "🥺" },
+  { fr: "s'il te plaît", en: "please", glyph: "🙏" },
 ];
 
 const NUMBER_WORDS = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"];
@@ -72,7 +76,7 @@ const numbers = (to: number): Word[] => Array.from({ length: to }, (_, i) => ({ 
 
 const VEHICLES: Word[] = [
   { fr: "la voiture", en: "car", item: "car" },
-  { fr: "le camion", en: "truck", item: "delivery" },
+  { fr: "le camion", en: "truck", item: "delivery", not: ["fire truck"] },
   { fr: "le bus", en: "bus", item: "bus" },
   { fr: "le train", en: "train", item: "train" },
   { fr: "l'avion", en: "airplane", item: "airplane" },
@@ -108,7 +112,8 @@ const BODY: Word[] = [
   { fr: "la main", en: "hand", glyph: "✋" },
   { fr: "la jambe", en: "leg", glyph: "🦵" },
   { fr: "les dents", en: "teeth", glyph: "🦷" },
-  { fr: "les cheveux", en: "hair", glyph: "💇" },
+  // The hair picture is a whole face, so it also shows eyes, a nose, a mouth and ears.
+  { fr: "les cheveux", en: "hair", glyph: "💇", not: ["eyes", "nose", "mouth", "ears"] },
 ];
 
 const FAMILY: Word[] = [
@@ -146,15 +151,23 @@ function view(w: Word): HTMLElement {
   return glyphPic(w.glyph!);
 }
 
-/** Bigger picture for lesson slides (numbers also show that many trucks). */
+/** The French word as a grown-up would write it ("sept", not "le numéro sept"). */
+const written = (w: Word) => (w.num !== undefined ? NUMBER_WORDS[w.num] : w.fr);
+
+/**
+ * Bigger picture for lesson slides, with the French word written under it so a
+ * grown-up can see (and say) what Kidtropy is saying. Numbers also show that many trucks.
+ */
 function slideView(w: Word): HTMLElement {
-  if (w.num !== undefined) return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-big" }, String(w.num)), group(byId.get("dumptruck")!, w.num));
-  return h("div", { class: "lesson-pic" }, view(w));
+  const word = h("div", { class: "lesson-word fr-word", lang: "fr" }, written(w));
+  if (w.num !== undefined) return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-big" }, String(w.num)), group(byId.get("dumptruck")!, w.num), word);
+  return h("div", { class: "lesson-card-inner" }, h("div", { class: "lesson-pic" }, view(w)), word);
 }
 
-function question(words: Word[], pool: Word[] = words): Question {
-  const target = pickOne(words);
-  const others = shuffle(pool.filter((w) => w !== target)).slice(0, 2);
+const clash = (a: Word, b: Word) => !!(a.not?.includes(b.en) || b.not?.includes(a.en));
+
+function question(words: Word[], pool: Word[] = words, target: Word = pickOne(words)): Question {
+  const others = shuffle(pool.filter((w) => w !== target && !clash(target, w))).slice(0, 2);
   const options = shuffle([target, ...others]);
   return {
     prompt: findPrompt(target),
@@ -190,14 +203,21 @@ function lesson(id: string, grade: Grade, title: string, icon: string, topic: st
     title,
     icon,
     steps: () => {
-      const steps: LessonStep[] = [{ say: intro, show: () => h("div", { class: "lesson-pic" }, glyphPic("🥐")) }];
+      // The intro shows the lesson's own picture (a cat for animals, a car for things that go).
+      const steps: LessonStep[] = [{ say: intro, show: () => h("div", { class: "lesson-pic" }, glyphPic(icon)) }];
       for (const w of words) steps.push({ say: `${FR_SAY.inFrench(w.en)} ${fr(w)} ${FR_SAY.sayIt} ${fr(w)}`, show: () => slideView(w) });
-      steps.push({ practice: skillId, count: Math.min(5, words.length + 1), make: () => question(words, pool) });
+      // Practice goes through the words just taught, no repeats until each has come up.
+      const next = makeDeck(() => words, words.length - 1);
+      steps.push({ practice: skillId, count: Math.min(5, words.length + 1), make: () => question(words, pool, next()) });
       return steps;
     },
     lines: () => [intro, ...wordLines(words)],
   };
 }
+
+/** "1 2 3 4 5", and "6 7 8 9 10" on a second line. */
+const countRow = (to: number) =>
+  h("div", { class: "lesson-card-inner" }, ...[1, 6].filter((from) => from <= to).map((from) => h("div", { class: "seq" }, Array.from({ length: Math.min(5, to - from + 1) }, (_, i) => from + i).join(" "))));
 
 function countingLesson(id: string, grade: Grade, to: number, skillId: string): Lesson {
   const words = numbers(to);
@@ -209,9 +229,9 @@ function countingLesson(id: string, grade: Grade, to: number, skillId: string): 
     title: `French 1 to ${to}`,
     icon: "🔢",
     steps: () => [
-      { say: `${FR_SAY.countIntro} ${counting}`, show: () => h("div", { class: "lesson-card-inner" }, h("div", { class: "seq" }, Array.from({ length: to }, (_, i) => i + 1).join(" "))) },
+      { say: `${FR_SAY.countIntro} ${counting}`, show: () => countRow(to) },
       ...words.map((w) => ({ say: `${FR_SAY.inFrench(w.en)} ${fr(w)} ${FR_SAY.sayIt} ${fr(w)}`, show: () => slideView(w) })),
-      { say: `${FR_SAY.countIntro} ${counting}`, show: () => h("div", { class: "lesson-card-inner" }, h("div", { class: "seq" }, Array.from({ length: to }, (_, i) => i + 1).join(" "))) },
+      { say: `${FR_SAY.countIntro} ${counting}`, show: () => countRow(to) },
       { practice: skillId, count: 5 },
     ],
     lines: () => [`${FR_SAY.countIntro} ${counting}`, ...wordLines(words)],
@@ -219,7 +239,7 @@ function countingLesson(id: string, grade: Grade, to: number, skillId: string): 
 }
 
 export const FRENCH_SKILLS: Skill[] = [
-  skill("fr-hello", "prek", "Bonjour!", "👋", HELLO),
+  skill("fr-hello", "prek", "Bonjour!", "🌞", HELLO),
   skill("fr-animals", "prek", "French Animals", "🐱", ANIMALS),
   skill("fr-colors", "prek", "French Colors", "🎨", COLORS),
   skill("fr-numbers-5", "prek", "French 1-2-3", "🔢", numbers(5)),
@@ -232,7 +252,7 @@ export const FRENCH_SKILLS: Skill[] = [
 ];
 
 export const FRENCH_LESSONS: Lesson[] = [
-  lesson("fr-l-hello", "prek", "French Hello", "👋", "hello and goodbye", HELLO, "fr-hello", HELLO),
+  lesson("fr-l-hello", "prek", "French Hello", "🌞", "hello and goodbye", HELLO, "fr-hello", HELLO),
   lesson("fr-l-animals-1", "prek", "French Animals 1", "🐱", "animals", ANIMALS.slice(0, 8), "fr-animals", ANIMALS),
   lesson("fr-l-animals-2", "prek", "French Animals 2", "🦁", "more animals", ANIMALS.slice(8), "fr-animals", ANIMALS),
   lesson("fr-l-colors", "prek", "French Colors", "🎨", "colors", COLORS, "fr-colors", COLORS),

@@ -71,11 +71,63 @@ export function usingClips() {
 
 let speakId = 0;
 
+// ---- Holding and quiet ------------------------------------------------------
+// A celebration that takes the screen (the sticker popup) holds speech: anything
+// else waits until it closes, so the next question never talks over it.
+
+let hold: Promise<void> | null = null;
+/** Bumped by each speak() that waits and by stopSpeaking(), so only the latest waiter speaks. */
+let waitGen = 0;
+let releaseFn: (() => void) | null = null;
+
+/** Hold every other speak() until release() (or releaseHold()) is called. */
+export function holdSpeech(): () => void {
+  releaseHold();
+  hold = new Promise<void>((r) => (releaseFn = r));
+  return releaseHold;
+}
+
+/** Let held speech go (also called when the child leaves the screen). */
+export function releaseHold() {
+  releaseFn?.();
+  hold = null;
+  releaseFn = null;
+}
+
+let talking = 0;
+let quietWaiters: (() => void)[] = [];
+
+/** Resolves once nothing is being said. */
+export function whenQuiet(): Promise<void> {
+  if (talking === 0) return Promise.resolve();
+  return new Promise((r) => quietWaiters.push(r));
+}
+
 /**
  * Say something. Resolves when finished (or interrupted by the next speak()).
  * `[[snd:id]]` in the text plays a real recorded sound at that point.
+ * `held: true` speaks even while speech is held (the thing holding it).
  */
-export async function speak(text: string, opts: { rate?: number; pitch?: number; interrupt?: boolean } = {}): Promise<void> {
+export async function speak(text: string, opts: { rate?: number; pitch?: number; interrupt?: boolean; held?: boolean } = {}): Promise<void> {
+  if (hold && !opts.held) {
+    const myTurn = ++waitGen;
+    await hold;
+    if (myTurn !== waitGen) return; // something newer was asked for, or speech was stopped
+  }
+  talking++;
+  try {
+    await say(text, opts);
+  } finally {
+    talking--;
+    if (talking === 0) {
+      const w = quietWaiters;
+      quietWaiters = [];
+      w.forEach((r) => r());
+    }
+  }
+}
+
+async function say(text: string, opts: { rate?: number; pitch?: number; interrupt?: boolean }): Promise<void> {
   if (opts.interrupt !== false) stopSpeaking();
   const id = ++speakId;
   const parts = splitLine(text);
@@ -130,6 +182,7 @@ function deviceSpeak(text: string, opts: { rate?: number; pitch?: number }, lang
 
 export function stopSpeaking() {
   speakId++;
+  waitGen++;
   stopBuffer();
   synth?.cancel();
 }

@@ -34,7 +34,9 @@ export const abc: Game = {
       "div",
       { class: "abc-grid" },
       ...LETTERS.map((L, i) => {
-        const b = h("button", { class: "abc-tile", style: `--c:${TILE_COLORS[i % TILE_COLORS.length]}`, "aria-label": L }, L);
+        const c = TILE_COLORS[i % TILE_COLORS.length];
+        // White letters vanish on yellow: those tiles get dark letters.
+        const b = h("button", { class: `abc-tile${c === "#ffee58" ? " light" : ""}`, style: `--c:${c}`, "aria-label": L }, L);
         b.onclick = () => open(L);
         return b;
       }),

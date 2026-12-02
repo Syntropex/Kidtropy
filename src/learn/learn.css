@@ -122,6 +122,26 @@
   --reserved: 250px;
 }
 
+/* The answers take exactly the room left under the prompt and the picture
+   (fitChoices() in runner.ts measures it), so a tall picture such as two ten frames
+   or a clock never pushes them off the screen. Until it runs, --reserved is the guess. */
+.q-wrap {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.q-choices {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 140px;
+  contain: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
 .q-stage {
   display: flex;
   align-items: center;
@@ -199,6 +219,16 @@
   width: clamp(34px, 9vw, 60px);
   height: clamp(34px, 9vw, 60px);
   display: inline-flex;
+}
+
+/* Things to count above the answers: big enough to count with a finger. */
+.q-show .group-item {
+  width: clamp(40px, 11.5vw, 72px);
+  height: clamp(40px, 11.5vw, 72px);
+}
+
+.q-show .group-item .pic.emoji {
+  font-size: clamp(32px, 9vw, 58px);
 }
 
 .group-item .pic {
@@ -362,12 +392,23 @@
 }
 
 /* Big pictures/letters for lesson cards */
+/* Blue letters with a white outline: they read on the bright top of the sky
+   and on its pale bottom alike (white letters vanished there). */
+.lesson-big,
+.lesson-word {
+  --o: 0.07em;
+  color: #1565c0;
+  /* A white outline drawn under the letter (paint-order), so it never fills the
+     small holes of a bold 5, 8 or e the way a ring of text-shadows did. */
+  -webkit-text-stroke: var(--o) #fff;
+  paint-order: stroke fill;
+  text-shadow: 0 0.06em 0 rgba(0, 0, 0, 0.12);
+}
+
 .lesson-big {
   font-size: min(40vw, 26vh, 220px);
   font-weight: 900;
   line-height: 1;
-  color: #fff;
-  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
 }
 
 .lesson-pic {
@@ -390,11 +431,64 @@
 }
 
 .lesson-word {
+  --o: 0.1em;
   font-size: clamp(36px, 10vw, 64px);
   font-weight: 900;
-  color: #fff;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.22);
+  line-height: 1.1;
   text-align: center;
+}
+
+/* Counting groups and patterns on lesson slides: bigger than in questions. */
+.lesson-card .group {
+  gap: clamp(4px, 1.5vw, 10px);
+  max-width: min(100%, 640px);
+}
+
+.lesson-card .group-item {
+  width: clamp(40px, min(15vw, 11vh), 96px);
+  height: clamp(40px, min(15vw, 11vh), 96px);
+}
+
+.lesson-card .group-item .pic.emoji {
+  font-size: clamp(40px, 12vw, 80px);
+}
+
+/* One to four things to count fill more of the slide. */
+.lesson-card .group:is([data-n="1"], [data-n="2"], [data-n="3"]) .group-item {
+  width: clamp(56px, min(24vw, 16vh), 140px);
+  height: clamp(56px, min(24vw, 16vh), 140px);
+}
+
+.lesson-card .group[data-n="4"] .group-item {
+  width: clamp(52px, min(20vw, 14vh), 120px);
+  height: clamp(52px, min(20vw, 14vh), 120px);
+}
+
+.lesson-card .add-row .group {
+  max-width: 46%;
+}
+
+/* A pattern reads as one line: keep it on one row. */
+.lesson-card .pattern-row {
+  flex-wrap: nowrap;
+}
+
+.lesson-card .pattern-row .group-item {
+  width: clamp(40px, 13vw, 96px);
+  height: clamp(40px, 13vw, 96px);
+}
+
+/* The written French word under a lesson picture. */
+.fr-word {
+  font-family: "Andika", "Century Gothic", "Avenir Next", var(--font);
+  font-weight: 800;
+  font-size: clamp(34px, 9vw, 60px);
+}
+
+.lesson-card .add-row .group-item,
+.lesson-card .add-row .group[data-n] .group-item {
+  width: clamp(44px, 13vw, 84px);
+  height: clamp(44px, 13vw, 84px);
 }
 
 .ico.fill {
@@ -621,17 +715,98 @@
   gap: 10px;
 }
 
+/* A small label pill, so it reads over the sky and over the hills. */
 .area-head {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   gap: 8px;
-  margin: 8px 4px 0;
-  font-size: 22px;
+  margin: 8px 2px 0;
+  padding: 4px 16px 4px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 -3px 0 var(--c);
+  font-size: 20px;
   font-weight: 900;
-  color: #fff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+  color: #37474f;
 }
 
 .area-head .ico {
   font-size: 30px;
+}
+
+/* ---- Phones held sideways: question on the left, answers on the right ------------ */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .q-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    column-gap: 18px;
+    row-gap: 8px;
+    padding-bottom: 6px;
+  }
+
+  .q-wrap .prompt-btn {
+    grid-column: 1;
+    grid-row: 1;
+    width: 60px;
+    height: 60px;
+    font-size: 30px;
+  }
+
+  .q-wrap .q-show {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    max-width: 52vw;
+  }
+
+  .q-wrap:not(:has(.q-show)) .prompt-btn {
+    grid-row: 1 / span 2;
+  }
+
+  .q-choices {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .q-show .ten-frame {
+    grid-template-columns: repeat(5, clamp(22px, 9vh, 44px));
+    grid-auto-rows: clamp(22px, 9vh, 44px);
+  }
+
+  .q-show .eq-frames .ten-frame {
+    grid-template-columns: repeat(5, clamp(18px, 6.5vh, 32px));
+    grid-auto-rows: clamp(18px, 6.5vh, 32px);
+  }
+
+  .q-show .equation {
+    font-size: clamp(32px, 11vh, 60px);
+  }
+
+  .q-show .q-stage {
+    min-height: 0;
+    padding: 8px 12px;
+  }
+
+  .q-show .group-item {
+    width: clamp(26px, 8vh, 44px);
+    height: clamp(26px, 8vh, 44px);
+  }
+
+  .q-show .rd-letter {
+    font-size: clamp(64px, 26vh, 120px);
+  }
+}
+
+/* "1 2 3 4 5" on a counting slide. */
+.lesson-card .seq {
+  font-size: clamp(40px, min(12vw, 9vh), 84px);
+  line-height: 1.15;
+  word-spacing: 0.15em;
 }

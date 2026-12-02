@@ -837,14 +837,18 @@ export function freeDraw(root: HTMLElement, o: FreeOpts) {
     });
   });
 
+  let savedAt = 0;
   const doneBtn = dBtn(fluent("✅"), "Done", () => {
     if (live.size) return;
+    // A second tap right after saving: let the praise finish instead of asking for more.
+    if (Date.now() - savedAt < 3000) return;
     if (changes < 2) {
       wiggle(doneBtn);
       void speak(SAY.drawMore);
       return;
     }
     saveToGallery();
+    savedAt = Date.now();
     paper.classList.remove("fd-saved");
     void paper.offsetWidth;
     paper.classList.add("fd-saved");

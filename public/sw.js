@@ -1,15 +1,38 @@
-// Kidtropy service worker: makes the app work offline after the first visit.
-// Hashed build assets are cached forever; the page itself is network-first.
-const CACHE = "kidtropy-v2";
+// Kidtropy service worker: makes the app work offline from the first visit.
+//
+// On install it saves everything in /precache.json (written by the build: the
+// page, its scripts and styles, icons, pictures and sounds). Voice clips are
+// saved on request from the Grown-ups page into their own cache ("kidtropy-voice"),
+// which survives app updates. The page itself is network-first, so an update
+// reaches people as soon as they are online; everything else comes from the cache
+// when it is there.
+const CACHE = "kidtropy-v3";
+const VOICE_CACHE = "kidtropy-voice";
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icons/icon.svg"])));
+  e.waitUntil(
+    (async () => {
+      const c = await caches.open(CACHE);
+      let files = ["/", "/manifest.webmanifest", "/icons/icon.svg"];
+      try {
+        const r = await fetch("/precache.json", { cache: "no-cache" });
+        if (r.ok) files = await r.json();
+      } catch {
+        /* offline while installing: keep the basics */
+      }
+      // One by one, so a single missing file doesn't stop the rest.
+      await Promise.all(files.map((f) => c.add(new Request(f, { cache: "reload" })).catch(() => {})));
+    })(),
+  );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== VOICE_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -31,6 +54,7 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  // caches.match looks in every cache, the saved voice included.
   e.respondWith(
     caches.match(req).then(
       (hit) =>

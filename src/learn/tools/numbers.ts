@@ -1,11 +1,10 @@
 /**
- * Number chart: 1–100 (Kindergarten) or 1–120 (1st grade). Tap a number to
+ * Number chart: 1–100 (Kindergarten; 1–120 waits for Academy Elementary). Tap a number to
  * hear it, light up the 5s or 10s, or press play to count along.
  */
 import { sfx } from "../../lib/sfx";
 import { speak, stopSpeaking } from "../../lib/speech";
 import { bounce, h, icon } from "../../lib/ui";
-import { grade } from "../progress";
 import type { Tool } from "../types";
 import { boxVars, numberLines, sayNumber } from "./common";
 
@@ -33,7 +32,8 @@ export const numbers: Tool = {
   },
   start(scene) {
     const { root, signal } = scene;
-    const max = grade() === "g1" ? 120 : 100;
+    const max = 100; // 101–120 stay recorded (lines) for Academy Elementary's 1st grade
+
     let step: Step = 1;
     let run = 0; // counting run id; bump to stop
     let counting = false;
