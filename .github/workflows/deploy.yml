@@ -1,6 +1,7 @@
 name: Deploy to Cloudflare
 
-# Publishes https://kidtropy.syntropex.tech on every push to main.
+# Publishes https://kidtropy.syntropex.tech on every push to the repository's default
+# branch (whatever it is named), or by hand from the Actions tab (Run workflow).
 # Needs two repository secrets (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN   – token with "Workers Scripts: Edit", "Workers Routes: Edit"
 #                            and "DNS: Edit" on the syntropex.tech zone
@@ -9,7 +10,6 @@ name: Deploy to Cloudflare
 
 on:
   push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Only the default branch deploys; pushes to other branches skip this job.
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     env:
       HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
