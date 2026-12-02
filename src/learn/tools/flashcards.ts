@@ -6,7 +6,7 @@ import { sfx } from "../../lib/sfx";
 import { speak } from "../../lib/speech";
 import { bounce, h, shuffle } from "../../lib/ui";
 import { grade } from "../progress";
-import type { Tool } from "../types";
+import { gradeShown, type Grade, type Tool } from "../types";
 import { SIGHT_G1, SIGHT_K } from "../words";
 import { boxVars, cap, on, sayNumber, toolBtn, UPPER } from "./common";
 
@@ -54,7 +54,7 @@ function dots(n: number): HTMLElement {
   );
 }
 
-const DECKS: Deck[] = [
+const DECKS: (Deck & { grade?: Grade })[] = [
   {
     id: "letters",
     say: "Letters!",
@@ -83,6 +83,7 @@ const DECKS: Deck[] = [
   },
   {
     id: "sight1",
+    grade: "g1",
     say: "Sight words!",
     label: "First grade sight words",
     chip: () => h("span", { class: "t-chip-txt word" }, "of", h("b", {}, "1st")),
@@ -118,8 +119,10 @@ export const flashcards: Tool = {
   start(scene) {
     const { root, signal } = scene;
     const g = grade();
-    let deck = DECKS.find((d) => d.id === (g === "g1" ? "sight1" : g === "k" ? "sightk" : "letters"))!;
-    // Pre-K starts on letters, K and 1st on their sight words — any deck is a tap away.
+    // Decks of a parked grade (1st-grade sight words) are not offered.
+    const decks = DECKS.filter((d) => !d.grade || gradeShown(d.grade));
+    let deck = decks.find((d) => d.id === (g === "k" ? "sightk" : "letters"))!;
+    // Pre-K starts on letters, K on its sight words — any deck is a tap away.
     let cards = deck.cards();
     let at = 0;
 
@@ -128,7 +131,7 @@ export const flashcards: Tool = {
     const progressBar = h("i");
     const progressEl = h("div", { class: "t-fc-progress", "aria-hidden": "true" }, progressBar);
 
-    const deckBtns = DECKS.map((d) =>
+    const deckBtns = decks.map((d) =>
       h(
         "button",
         {

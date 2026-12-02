@@ -6,7 +6,9 @@ Built for little fingers on phones and iPads. No reading needed: everything is s
 
 ▶️ **Play:** https://kidtropy.syntropex.tech
 
-## Grades: Pre-K, Kindergarten and 1st grade
+## Grades: Pre-K and Kindergarten
+
+Kidtropy is for ages about 3 to 6: Pre-K and Kindergarten. It is the young children's part of Syntropex Academy; school-age learners will have the academy's Elementary section.
 
 Pick a grade at the top of the home screen. Each grade has five sections:
 
@@ -18,9 +20,11 @@ Pick a grade at the top of the home screen. Each grade has five sections:
 | 🧰 | **Tools** | Tracing letters and numbers, counting board, number chart, clock, flashcards. |
 | ✅ | **Quiz** | 10 questions per skill, scored with up to 3 stars. Scores appear in the grown-ups progress report. |
 
-**Math:** numbers, counting, shapes, colors, big/small, patterns (Pre-K) · numbers to 20, ten frames, more/fewer, bigger number, adding and taking away within 10, 3D shapes (K) · adding and subtracting within 20, make 10, counting to 120, tens and ones, comparing numbers, telling time, longer/shorter (1st).
+**Math:** numbers, counting, shapes, colors, big/small, patterns (Pre-K) · numbers to 20, ten frames, more/fewer, bigger number, adding and taking away within 10, 3D shapes (K).
 **French** (for English speakers, Pre-K and K): hello and goodbye, animals, colors, counting to 5 and 10, vehicles, food, body and family. An English narrator explains and a French voice says the words: "In French, cat is… *le chat*. Say it with me!"
-**Reading:** letters (Pre-K) · letter sounds, upper/lowercase, rhymes, sight words, reading short words (K) · sh/ch/th, sight words, word families, reading sentences (1st).
+**Reading:** letters (Pre-K) · letter sounds, upper/lowercase, rhymes, sight words, reading short words (K).
+
+**1st grade is parked.** Its skills and lessons (adding and subtracting within 20, make 10, counting to 120, tens and ones, telling time, longer/shorter, sh/ch/th, middle sounds, sight words, word families, reading sentences) are still in the code with their recorded voice, marked `"g1"`, because they will be the first lessons of the academy's Elementary section. Kidtropy does not list or open them (`GRADES` in `src/learn/types.ts`).
 
 ## The games
 

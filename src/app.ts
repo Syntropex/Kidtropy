@@ -5,7 +5,7 @@ import { grade, record, resetLearning, setGrade, starsFor } from "./learn/progre
 import { lessonById, lessonsFor, skillById, skillsFor, toolById, toolsFor } from "./learn/registry";
 import { runLesson, runPractice, runQuiz } from "./learn/runner";
 import { LEARN_SAY } from "./learn/say";
-import { GRADES, type Grade } from "./learn/types";
+import { GRADES, gradeShown, type Grade } from "./learn/types";
 import { sfx, unlockAudio } from "./lib/sfx";
 import { cancelListening, micSupported, resetVoice, speak, stopSpeaking, unlockSpeech, voices } from "./lib/speech";
 import { progress, resetProgress, saveSettings, settings } from "./lib/store";
@@ -422,20 +422,20 @@ function playScene(cls: string, title: string, glyph: string, start: (scene: Sce
 function learnRoute(kind: string, id: string): boolean {
   if (kind === "skill" || kind === "quiz") {
     const s = skillById.get(id);
-    if (!s) return false;
+    if (!s || !gradeShown(s.grade)) return false; // parked 1st-grade skills don't open, even from an old link
     if (kind === "skill") playScene("learn", s.title, s.icon, (scene) => void runPractice(scene, s));
     else playScene("learn", s.title, "✅", (scene) => void runQuiz(scene, s, () => route()));
     return true;
   }
   if (kind === "lesson") {
     const l = lessonById.get(id);
-    if (!l) return false;
+    if (!l || !gradeShown(l.grade)) return false;
     playScene("learn", l.title, l.icon, (scene) => void runLesson(scene, l, skillById));
     return true;
   }
   if (kind === "tool") {
     const t = toolById.get(id);
-    if (!t) return false;
+    if (!t || !t.grades.some(gradeShown)) return false;
     playScene(`tool tool-${t.id}`, t.title, t.icon, (scene) => t.start(scene));
     return true;
   }
