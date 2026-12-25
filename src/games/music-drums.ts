@@ -50,7 +50,7 @@ export function drums(mixer: Mixer | null, signal: AbortSignal): DrumsUI {
     "div",
     { class: "mx-pads" },
     ...PADS.map((pd, i) => {
-      const el = h("button", { class: "mx-pad pop-in", style: `--c:${pd.color}; animation-delay:${i * 50}ms`, "aria-label": pd.kind, html: MUSIC_ART[pd.art] });
+      const el = h("button", { class: `mx-pad clay clay-press${i % 2 ? " b" : ""} pop-in`, style: `--c:${pd.color}; animation-delay:${i * 50}ms`, "aria-label": pd.kind, html: MUSIC_ART[pd.art] });
       el.addEventListener(
         "pointerdown",
         (e) => {
@@ -66,7 +66,7 @@ export function drums(mixer: Mixer | null, signal: AbortSignal): DrumsUI {
     }),
   );
 
-  const toggle = h("button", { class: "mx-beat-btn", "aria-label": "Beat", html: MUSIC_ART.play });
+  const toggle = h("button", { class: "mx-beat-btn clay clay-press", "aria-label": "Beat", html: MUSIC_ART.play });
 
   let ticker: Ticker | null = null;
   const stopBeat = () => {

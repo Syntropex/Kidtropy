@@ -1,12 +1,12 @@
 // Kidtropy service worker: makes the app work offline from the first visit.
 //
 // On install it saves everything in /precache.json (written by the build: the
-// page, its scripts and styles, icons, pictures and sounds). Voice clips are
+// page, its scripts and styles, icons, pictures, clay and sounds). Voice clips are
 // saved on request from the Grown-ups page into their own cache ("kidtropy-voice"),
 // which survives app updates. The page itself is network-first, so an update
 // reaches people as soon as they are online; everything else comes from the cache
 // when it is there.
-const CACHE = "kidtropy-v3";
+const CACHE = "kidtropy-v4";
 const VOICE_CACHE = "kidtropy-voice";
 
 self.addEventListener("install", (e) => {
@@ -54,9 +54,10 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // caches.match looks in every cache, the saved voice included.
+  // caches.match looks in every cache, the saved voice included. ignoreVary: a picture used
+  // as a CSS mask is asked for in another way than an <img>, but it is the same file.
   e.respondWith(
-    caches.match(req).then(
+    caches.match(req, { ignoreVary: true }).then(
       (hit) =>
         hit ||
         fetch(req).then((res) => {

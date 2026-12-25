@@ -20,7 +20,7 @@ let rememberedSize = 1;
 export function palette(o: { signal: AbortSignal; sizes: boolean; onPick?: () => void }): Palette {
   let current = remembered;
   let size = rememberedSize;
-  const box = h("div", { class: `d-palette ${o.sizes ? "with-sizes" : ""}` });
+  const box = h("div", { class: `d-palette clay ${o.sizes ? "with-sizes" : ""}` });
   const crayons = new Map<string, HTMLButtonElement>();
 
   const select = (c: Crayon, say: boolean) => {

@@ -68,7 +68,7 @@ export function beatMaker(kit: Kit) {
   // ---- The grid --------------------------------------------------------------
   const grid = h("div", { class: "mx-seq", style: `--steps:${STEPS}; --rows:${ROWS.length}` });
   const cells: HTMLElement[][] = [];
-  const animalHead = h("button", { class: "mx-seq-head mx-seq-animal", "aria-label": "Animal" });
+  const animalHead = h("button", { class: "mx-seq-head mx-seq-animal clay clay-press", "aria-label": "Animal" });
   const showAnimal = () => {
     const a = animals[animal];
     animalHead.replaceChildren(a ? pic(a) : icon("🦆"));
@@ -76,7 +76,7 @@ export function beatMaker(kit: Kit) {
   ROWS.forEach((row, r) => {
     const head =
       row.drum && row.art
-        ? h("button", { class: "mx-seq-head", "aria-label": row.drum, html: MUSIC_ART[row.art] })
+        ? h("button", { class: "mx-seq-head clay clay-press", "aria-label": row.drum, html: MUSIC_ART[row.art] })
         : animalHead;
     head.style.cssText = `--c:${row.color}; --pr:1; --pc:${r + 1}; --lr:${r + 1}; --lc:1`;
     head.addEventListener("click", () => {
@@ -157,7 +157,7 @@ export function beatMaker(kit: Kit) {
   grid.addEventListener("contextmenu", (e) => e.preventDefault(), { signal });
 
   // ---- The loop ----------------------------------------------------------------
-  const toggle = h("button", { class: "mx-beat-btn pulse-me", "aria-label": "Play", html: MUSIC_ART.play });
+  const toggle = h("button", { class: "mx-beat-btn clay clay-press pulse-me", "aria-label": "Play", html: MUSIC_ART.play });
   let ticker: Ticker | null = null;
   const setNow = (s: number) => cells.forEach((row) => row.forEach((c, k) => c.classList.toggle("now", k === s)));
   const stop = () => {

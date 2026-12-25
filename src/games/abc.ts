@@ -12,7 +12,9 @@ import type { Game } from "./types";
 import { line, SAY } from "../voice/lines";
 
 const LETTERS = Object.keys(ABC_WORDS);
-const TILE_COLORS = ["#ef5350", "#ffa726", "#ffee58", "#66bb6a", "#29b6f6", "#7e57c2", "#ec407a"];
+const TILE_COLORS = ["#e5382f", "#f07a18", "#ffd23a", "#3f9e36", "#2b83db", "#8a50d2", "#e0558d"];
+/** White letters vanish on yellow: that tile gets dark letters. */
+const LIGHT = "#ffd23a";
 
 function wordFor(letter: string, nth: number): Item {
   const raw = abcItems(letter);
@@ -35,8 +37,7 @@ export const abc: Game = {
       { class: "abc-grid" },
       ...LETTERS.map((L, i) => {
         const c = TILE_COLORS[i % TILE_COLORS.length];
-        // White letters vanish on yellow: those tiles get dark letters.
-        const b = h("button", { class: `abc-tile${c === "#ffee58" ? " light" : ""}`, style: `--c:${c}`, "aria-label": L }, L);
+        const b = h("button", { class: `abc-tile${c === LIGHT ? " light" : ""}`, style: `--c:${c}`, "aria-label": L }, L);
         b.onclick = () => open(L);
         return b;
       }),
@@ -51,7 +52,7 @@ export const abc: Game = {
       const card = h(
         "div",
         { class: "abc-card pop-in" },
-        h("div", { class: "abc-big", style: `--c:${TILE_COLORS[idx % TILE_COLORS.length]}` }, h("span", {}, L), h("span", { class: "lower" }, L.toLowerCase())),
+        h("div", { class: `abc-big clay${TILE_COLORS[idx % TILE_COLORS.length] === LIGHT ? " light" : ""}`, style: `--clay:${TILE_COLORS[idx % TILE_COLORS.length]}` }, h("span", {}, L), h("span", { class: "lower" }, L.toLowerCase())),
         h("button", { class: "abc-pic", "aria-label": item.name, onclick: (e: Event) => (bounce(e.currentTarget as Element), void speak(line.tapItem(item))) }, pic(item)),
         h("div", { class: "big-word" }, h("b", {}, item.name.charAt(0).toUpperCase()), item.name.slice(1)),
       );

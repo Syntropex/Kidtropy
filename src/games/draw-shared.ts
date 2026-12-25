@@ -5,6 +5,7 @@
 import { sfx } from "../lib/sfx";
 import { speak } from "../lib/speech";
 import { h, icon } from "../lib/ui";
+import { clayImg } from "./clay-pics";
 
 // ---------------------------------------------------------------------------
 // Palette
@@ -116,7 +117,7 @@ export function svgIcon(markup: string, cls = ""): HTMLElement {
 
 /** A big round studio button (≥ 64px) with a picture on it. */
 export function dBtn(face: Node, label: string, onclick: (e: MouseEvent) => void, cls = ""): HTMLButtonElement {
-  const b = h("button", { class: `d-btn ${cls}`, "aria-label": label, title: label }, face);
+  const b = h("button", { class: `d-btn clay-ball clay-press ${cls}`, "aria-label": label, title: label }, face);
   b.addEventListener("click", (e) => {
     sfx.tap();
     onclick(e);
@@ -140,7 +141,7 @@ export function confirmBox(o: { say: string; face: Node; yes: () => void; signal
     o.yes();
   }, "d-yes");
   const no = dBtn(svgIcon(ICONS.no), "No", close, "d-no");
-  const card = h("div", { class: `d-confirm ${o.danger ? "danger" : ""}`, role: "dialog", "aria-label": o.say }, h("div", { class: "d-confirm-face" }, o.face), h("div", { class: "d-confirm-row" }, no, yes));
+  const card = h("div", { class: `d-confirm clay ${o.danger ? "danger" : ""}`, role: "dialog", "aria-label": o.say }, h("div", { class: "d-confirm-face" }, o.face), h("div", { class: "d-confirm-row" }, no, yes));
   const overlay = h("div", { class: "overlay d-overlay" }, card);
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) close();
@@ -150,127 +151,33 @@ export function confirmBox(o: { say: string; face: Node; yes: () => void; signal
   void speak(o.say);
 }
 
-/** The hand-drawn crayon used in the palette (and as the crayon brush icon). */
-let gradN = 0;
+/** The clay crayon used in the palette (and as the crayon brush icon). */
 export function crayonSvg(css: string): string {
-  const id = `d-rb${gradN++}`;
-  const rainbow = css === RAINBOW;
-  const body = rainbow ? `url(#${id})` : css;
-  const wrap = rainbow ? "#ffffff" : shade(css, 0.78);
-  const tip = rainbow ? `url(#${id})` : shade(css, 0.9);
-  const defs = rainbow
-    ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
-      ["#ff5252", "#ff9800", "#ffeb3b", "#4caf50", "#29b6f6", "#7e57c2"]
-        .map((c, i) => `<stop offset="${(i / 5).toFixed(2)}" stop-color="${c}"/>`)
-        .join("") +
-      `</linearGradient></defs>`
-    : "";
-  return (
-    `<svg viewBox="0 0 44 100" xmlns="http://www.w3.org/2000/svg" stroke="#2b2b3a" stroke-width="3.5" stroke-linejoin="round">${defs}` +
-    `<path d="M9 34 L19 7 Q22 2 25 7 L35 34 Z" fill="${tip}"/>` +
-    `<rect x="7" y="32" width="30" height="64" rx="5" fill="${body}"/>` +
-    `<rect x="7" y="48" width="30" height="32" fill="${wrap}"/>` +
-    `<path d="M13 56h18M13 72h18" stroke="${rainbow ? "#bbb" : shade(css, 0.6)}" stroke-width="3" stroke-linecap="round"/>` +
-    `<path d="M13 38v6" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>` +
-    `</svg>`
-  );
+  return clayImg(`wax_${PALETTE.find((c) => c.css === css)?.id ?? "red"}`);
 }
 
-const S = (inner: string, vb = "0 0 100 100") =>
-  `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#2b2b3a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
-
-/** A thick colored line with a dark outline (two strokes). */
-const bar = (d: string, c: string, w: number) => `<path d="${d}" stroke-width="${w + 10}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
-
-const crayonInBox = (x: number, c: string, rot: number) =>
-  `<g transform="rotate(${rot} ${x + 8} 60)"><path d="M${x} 30l8-20 8 20z" fill="${c}"/><rect x="${x}" y="28" width="16" height="44" rx="3" fill="${c}"/></g>`;
-
 export const ICONS = {
-  crayons:
-    `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" stroke="#2b2b3a" stroke-width="4" stroke-linejoin="round">` +
-    crayonInBox(16, "#e53935", -12) +
-    crayonInBox(34, "#fdd835", -4) +
-    crayonInBox(52, "#43a047", 4) +
-    crayonInBox(70, "#1e63d6", 12) +
-    `<path d="M10 58h80l-6 34H16z" fill="#ff9800"/><path d="M28 72h44" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/></svg>`,
-  dots: S(
-    `<path d="M18 78L34 26L62 52L84 20" stroke="#ff7043" stroke-width="6" stroke-dasharray="1 0"/>` +
-      `<path d="M84 20L78 80" stroke="#ff7043" stroke-width="5" stroke-dasharray="4 9"/>` +
-      `<circle cx="18" cy="78" r="7" fill="#2b2b3a" stroke="none"/><circle cx="34" cy="26" r="7" fill="#2b2b3a" stroke="none"/><circle cx="62" cy="52" r="7" fill="#2b2b3a" stroke="none"/><circle cx="84" cy="20" r="7" fill="#2b2b3a" stroke="none"/><circle cx="78" cy="80" r="7" fill="#ffd740" stroke-width="4"/>`,
-  ),
-  undo: S(bar("M38 30h22a20 20 0 0 1 0 40H34", "#ffb300", 12) + `<path d="M44 12L18 30l26 18z" fill="#ffb300"/>`),
-  trash: S(
-    `<path d="M24 32h52l-6 58H30z" fill="#4fc3f7"/><path d="M40 44v34M60 44v34" stroke-width="5"/>` +
-      `<rect x="16" y="20" width="68" height="12" rx="5" fill="#29b6f6"/><path d="M40 20v-8h20v8" fill="#29b6f6"/>`,
-  ),
-  frame: S(
-    `<rect x="8" y="14" width="84" height="72" rx="8" fill="#ffb300"/>` +
-      `<rect x="20" y="26" width="60" height="48" rx="3" fill="#b3e5fc"/>` +
-      `<path d="M20 74l18-24 12 14 10-10 20 20z" fill="#66bb6a" stroke-width="4"/>` +
-      `<circle cx="64" cy="40" r="7" fill="#fff176" stroke-width="4"/>`,
-  ),
-  share: S(
-    `<path d="M30 42H22v46h56V42h-8" fill="#fff" />` + bar("M50 62V16", "#43a047", 10) + `<path d="M30 30L50 8l20 22z" fill="#43a047"/>`,
-  ),
-  newPage: S(
-    `<path d="M22 8h40l18 18v66H22z" fill="#fff"/><path d="M62 8v18h18" fill="#e3f2fd"/>` +
-      `<path d="M70 52l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="#ffd54f" stroke-width="4"/>`,
-  ),
-  no: S(`<circle cx="50" cy="50" r="40" fill="#ff5252"/><path d="M34 34l32 32M66 34L34 66" stroke="#fff" stroke-width="11"/>`),
-  marker: S(
-    `<g transform="rotate(35 50 50)"><rect x="34" y="34" width="32" height="58" rx="8" fill="#eceff1"/>` +
-      `<path d="M38 34l4-16h16l4 16z" fill="var(--c, #e53935)"/>` +
-      `<rect x="34" y="62" width="32" height="10" fill="var(--c, #e53935)" stroke-width="4"/></g>`,
-  ),
-  rainbowBrush: S(
-    `<path d="M10 80a40 40 0 0 1 80 0" stroke="#ff5252" stroke-width="9"/>` +
-      `<path d="M21 80a29 29 0 0 1 58 0" stroke="#ffd740" stroke-width="9"/>` +
-      `<path d="M32 80a18 18 0 0 1 36 0" stroke="#40c4ff" stroke-width="9"/>` +
-      `<path d="M8 82a42 42 0 0 1 84 0M36 82a14 14 0 0 1 28 0" stroke-width="3"/>`,
-  ),
-  sparkle: S(
-    `<path d="M40 10q4 26 26 30q-22 4-26 30q-4-26-26-30q22-4 26-30z" fill="#ffd740" stroke-width="5"/>` +
-      `<path d="M74 52q2 14 14 16q-12 2-14 16q-2-14-14-16q12-2 14-16z" fill="#ff80ab" stroke-width="4"/>` +
-      `<circle cx="22" cy="82" r="5" fill="#80d8ff" stroke-width="3"/>`,
-  ),
-  eraser: S(
-    `<g transform="rotate(-30 50 50)"><rect x="14" y="34" width="72" height="34" rx="8" fill="#f8bbd0"/>` +
-      `<path d="M50 34v34" stroke-width="5"/><rect x="50" y="34" width="36" height="34" rx="8" fill="#4fc3f7"/></g>`,
-  ),
-  stamp: S(
-    `<path d="M40 50V34a10 10 0 1 1 20 0v16" fill="#ff7043"/><circle cx="50" cy="24" r="14" fill="#ff7043"/>` +
-      `<rect x="18" y="50" width="64" height="18" rx="5" fill="#a1887f"/><rect x="22" y="68" width="56" height="10" rx="3" fill="#e53935"/>` +
-      `<path d="M30 92h40" stroke="#e53935" stroke-width="7"/>`,
-  ),
-  neon: S(
-    `<path d="M16 70q16-44 34-20t34-24" stroke="#00e5ff" stroke-width="22" opacity=".25"/>` +
-      `<path d="M16 70q16-44 34-20t34-24" stroke="#00e5ff" stroke-width="12" opacity=".5"/>` +
-      `<path d="M16 70q16-44 34-20t34-24" stroke="#e0f7fa" stroke-width="5"/>`,
-  ),
-  trail: S(
-    `<path d="M10 84q30-10 40-36t40-34" stroke="#bdbdbd" stroke-width="4" stroke-dasharray="2 9"/>` +
-      `<path d="M14 80l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" transform="translate(-4 -12)" fill="#ffd740" stroke-width="3"/>` +
-      `<path d="M50 44l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" transform="translate(-2 -6)" fill="#ff8a80" stroke-width="3"/>` +
-      `<path d="M84 10l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" transform="translate(-4 0)" fill="#80d8ff" stroke-width="3"/>`,
-  ),
-  mirror: S(
-    `<path d="M50 10v80" stroke="#90a4ae" stroke-width="4" stroke-dasharray="6 7"/>` +
-      `<path d="M44 50q-22-34-36-20q-6 18 12 24q-16 8-8 22q14 8 32-18z" fill="#ff80ab" stroke-width="4"/>` +
-      `<path d="M56 50q22-34 36-20q6 18-12 24q16 8 8 22q-14 8-32-18z" fill="#ff80ab" stroke-width="4"/>`,
-  ),
-  scene: S(
-    `<rect x="8" y="16" width="84" height="68" rx="10" fill="#b3e5fc"/>` +
-      `<path d="M8 66q20-16 42-4t42-6v18q0 10-10 10H18q-10 0-10-10z" fill="#9ccc65" stroke-width="5"/>` +
-      `<circle cx="70" cy="36" r="9" fill="#fff176" stroke-width="4"/>` +
-      `<path d="M8 72h84" stroke="none"/>`,
-  ),
-  dotSmall: S(`<circle cx="50" cy="50" r="12" fill="var(--c, #2b2b3a)" stroke-width="4"/>`),
-  dotBig: S(`<circle cx="50" cy="50" r="30" fill="var(--c, #2b2b3a)" stroke-width="5"/>`),
-  squiggle: S(
-    `<path d="M10 70q14-40 28-10t28-10t24-30" stroke-width="16"/>` +
-      `<path d="M10 70q14-40 28-10t28-10t24-30" stroke="url(#d-sq)" stroke-width="9"/>` +
-      `<defs><linearGradient id="d-sq" x1="0" x2="1"><stop offset="0" stop-color="#ff5252"/><stop offset=".33" stop-color="#ffd740"/><stop offset=".66" stop-color="#69f0ae"/><stop offset="1" stop-color="#40c4ff"/></linearGradient></defs>`,
-  ),
+  crayons: clayImg("waxbox"),
+  undo: clayImg("undo"),
+  trash: clayImg("trash"),
+  frame: clayImg("frame"),
+  share: clayImg("share"),
+  newPage: clayImg("newpage"),
+  no: clayImg("cross"),
+  /** The marker, in the color it draws with (--c). */
+  marker: `<span class="d-marker">${clayImg("marker")}<i></i></span>`,
+  rainbowBrush: clayImg("rainbow"),
+  sparkle: clayImg("sparkle"),
+  eraser: clayImg("eraser"),
+  stamp: clayImg("stamp"),
+  neon: clayImg("neon"),
+  trail: clayImg("trail"),
+  mirror: clayImg("butterfly"),
+  scene: clayImg("scene"),
+  /** Balls of clay in the color it draws with. */
+  dotSmall: `<i class="d-dot small"></i>`,
+  dotBig: `<i class="d-dot"></i>`,
+  squiggle: clayImg("squiggle"),
 };
 
 // ---------------------------------------------------------------------------

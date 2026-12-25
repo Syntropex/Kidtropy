@@ -1,4 +1,5 @@
 /** The games in the Play section, in order. */
+import "./clay-games.css";
 import { abc } from "./abc";
 import { colors } from "./colors";
 import { count } from "./count";

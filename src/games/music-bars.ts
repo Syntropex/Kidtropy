@@ -6,6 +6,12 @@
 import { h, icon } from "../lib/ui";
 import { BAR_COLORS, noteArt } from "./music-art";
 
+/** The same color with a lot of cream clay in it. */
+const pale = (hex: string) => {
+  const cream = [255, 243, 220];
+  return `rgb(${[1, 3, 5].map((k, i) => Math.round(parseInt(hex.slice(k, k + 2), 16) * 0.34 + cream[i] * 0.66)).join(",")})`;
+};
+
 export interface Bars {
   el: HTMLElement;
   bars: HTMLElement[];
@@ -19,8 +25,8 @@ export interface Bars {
 
 export function makeBars(signal: AbortSignal, onPress: (i: number, at: { x: number; y: number }) => void, decorate?: (bar: HTMLElement, i: number) => void): Bars {
   const bars = BAR_COLORS.map((c, i) => {
-    const b = h("div", { class: "mx-key", style: `--c:${c}; --i:${i}`, "data-i": String(i), role: "button", "aria-label": `Bar ${i + 1}` });
-    b.append(h("span", { class: "mx-star", "aria-hidden": "true" }, icon("⭐")));
+    const b = h("div", { class: `mx-key clay${i % 2 ? " b" : ""}`, style: `--c:${c}; --pale:${pale(c)}; --i:${i}`, "data-i": String(i), role: "button", "aria-label": `Bar ${i + 1}` });
+    b.append(h("i", { class: "mx-nail" }), h("i", { class: "mx-nail" }), h("span", { class: "mx-star", "aria-hidden": "true" }, icon("⭐")));
     decorate?.(b, i);
     return b;
   });

@@ -2,11 +2,11 @@
  * Race! — pick a race car, wait for the green light, tap GO as fast as you can.
  * Rivals rubber-band to stay close, so it's exciting but little racers usually win.
  */
-import { raceCar } from "../art/art";
 import { sfx } from "../lib/sfx";
 import { speak } from "../lib/speech";
 import { bounce, confetti, h, icon, pickOne, reward, shuffle, wait } from "../lib/ui";
 import { COLORS } from "./colors";
+import { clayImg } from "./clay-pics";
 import type { Game, Scene } from "./types";
 import { GO, line, SAY } from "../voice/lines";
 
@@ -43,7 +43,7 @@ function pickCar(scene: Scene) {
                 raceDay(scene, c, speak(line.carChosen(c.name)));
               },
             },
-            h("span", { class: "pic art", html: raceCar(c.css) }),
+            h("span", { class: "pic art", html: clayImg(`race_${c.name}`) }),
           ),
         ),
       ),
@@ -61,9 +61,9 @@ function raceDay(scene: Scene, mine: (typeof COLORS)[number], intro: Promise<voi
     { color: rivals[1], me: false, x: 0, speed: 0.06 + Math.random() * 0.02 },
   ].sort(() => Math.random() - 0.5) as { color: (typeof COLORS)[number]; me: boolean; x: number; speed?: number }[];
 
-  const lights = h("div", { class: "lights", "aria-hidden": "true" }, h("i", { class: "red" }), h("i", { class: "yellow" }), h("i", { class: "green" }));
+  const lights = h("div", { class: "lights clay", "aria-hidden": "true" }, h("i", { class: "red" }), h("i", { class: "yellow" }), h("i", { class: "green" }));
   const lanes = racers.map((r) => {
-    const car = h("div", { class: `race-car${r.me ? " me" : ""}`, html: raceCar(r.color.css) });
+    const car = h("div", { class: `race-car${r.me ? " me" : ""}`, html: clayImg(`race_${r.color.name}`) });
     const lane = h("div", { class: `lane${r.me ? " mine" : ""}` }, car, r.me ? h("div", { class: "you-tag" }, "YOU") : false);
     return { lane, car };
   });

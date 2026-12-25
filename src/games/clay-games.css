@@ -1,0 +1,496 @@
+/* The games in clay: Talk Time, Find It, Colors, Count It, Dino Dig, Race, ABC and Sounds.
+ * src/clay.css makes the slabs, balls and hollows; this places them and dresses what is only
+ * in a game. Music and Draw have their own files. Nothing here moves by itself. */
+
+.cl {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* ---- Find It, Colors and the Race's cars ---- */
+
+.find-wrap .prompt-btn {
+  --clay: #ffe27a;
+}
+
+.choice .pic {
+  transition: transform 0.2s;
+}
+
+/* ---- Talk Time ---- */
+
+.talk-pic,
+.talk-hello {
+  background: none;
+  box-shadow: none;
+}
+
+.mode-icon {
+  font-size: clamp(76px, 21vw, 150px);
+  line-height: 1;
+}
+
+.mode-btn {
+  gap: 4px;
+}
+
+.mode-label {
+  font-size: clamp(17px, 4.4vw, 30px);
+  font-family: var(--display);
+  font-weight: 400;
+  text-shadow: 0 2px 0 rgba(51, 25, 13, 0.4);
+}
+
+.heard-text {
+  color: var(--ink);
+}
+
+.mic-btn .mic-icon {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+  --clay: var(--teal);
+}
+
+.mic-btn.listening .mic-icon {
+  background: none;
+  --clay: var(--red);
+}
+
+.mic-btn .mic-icon::before,
+.lights i::before,
+.count-thing.counted::after,
+.number-btn .dots i,
+.d-dot {
+  background: url("/clay/s-ball.webp") 0 0 / 100% 100%, var(--skin) -40px -300px / 400px var(--clay);
+}
+
+.mic-btn .mic-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  -webkit-mask: url("/clay/s-ball-m.webp") 0 0 / 100% 100%;
+  mask: url("/clay/s-ball-m.webp") 0 0 / 100% 100%;
+}
+
+.mic-btn::after {
+  content: "";
+  position: absolute;
+  inset: 12% 7% 5%;
+  border-radius: 50%;
+  box-shadow: var(--ground);
+}
+
+.mic-btn {
+  transition: transform 0.16s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.mic-btn:active {
+  transform: scale(1.06, 0.9);
+}
+
+.rings i {
+  border-color: rgba(255, 243, 220, 0.9);
+}
+
+.mic-btn:not(.listening) .rings i {
+  border-color: rgba(255, 243, 220, 0.7);
+}
+
+/* ---- Count It ---- */
+
+.count-thing {
+  border-radius: 50%;
+}
+
+/* A counted thing sits on a pat of yellow clay, with its number on a ball. */
+.count-thing.counted {
+  background: none;
+  box-shadow: none;
+}
+
+.count-thing.counted::before {
+  content: "";
+  position: absolute;
+  inset: -5%;
+  z-index: -1;
+  border-radius: 50%;
+  background: url("/clay/s-ball.webp") 0 0 / 100% 100%, #ffe07a;
+  -webkit-mask: url("/clay/s-ball-m.webp") 0 0 / 100% 100%;
+  mask: url("/clay/s-ball-m.webp") 0 0 / 100% 100%;
+}
+
+.count-thing.counted::after {
+  --clay: var(--orange);
+  top: -10px;
+  right: -10px;
+  width: 46px;
+  height: 46px;
+  padding-top: 0.1em;
+  font-family: var(--display);
+  font-size: 25px;
+  font-weight: 400;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(51, 25, 13, 0.75);
+  box-shadow: 0 3px 5px rgba(51, 25, 13, 0.4);
+}
+
+.number-btn {
+  padding: 12px 8px 14px;
+}
+
+.number-btn .digit {
+  color: #1d66b8;
+  padding-top: 0.08em;
+}
+
+.number-btn .dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  max-width: 78px;
+  line-height: 1;
+}
+
+.number-btn .dots i {
+  --clay: var(--orange);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+}
+
+/* ---- ABC ---- */
+
+.abc-tile {
+  background: none;
+  font-size: clamp(42px, 11.5vw, 72px);
+  font-weight: 800;
+  padding-top: 0.12em;
+  text-shadow: 0 2px 3px rgba(51, 25, 13, 0.45);
+}
+
+.abc-tile.light {
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.abc-overlay {
+  background: rgba(42, 106, 146, 0.8);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The two letters on a sheet of clay in the letter's color. */
+.abc-big {
+  position: relative;
+  isolation: isolate;
+  padding: 0.16em 0.34em 0.06em;
+  color: #fffaf0;
+  font-weight: 800;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 3px 5px rgba(51, 25, 13, 0.5);
+}
+
+.abc-big.light {
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.abc-overlay .big-word {
+  color: #fffaf0;
+  text-shadow: 0 2px 4px rgba(20, 40, 60, 0.6);
+}
+
+.abc-overlay .big-word b {
+  color: #ffe27a;
+  font-weight: 400;
+}
+
+/* ---- Dino Dig ---- */
+
+.dig-frame {
+  --clay: #7a4526;
+  position: relative;
+  margin: 14px -6px;
+}
+
+.dig-frame.clay-frame::after {
+  border-radius: 46px;
+}
+
+.dig-pit {
+  width: min(90vw, 60vh, 560px);
+  border-radius: 34px;
+  background: var(--skin) 0 0 / 520px #e2b98a;
+  box-shadow: none;
+}
+
+.dig-pit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 14px 26px rgba(51, 25, 13, 0.55), inset 0 -6px 18px rgba(51, 25, 13, 0.25);
+  border-radius: inherit;
+}
+
+.dig-tool {
+  left: -34px;
+  top: -34px;
+  font-size: 68px;
+}
+
+/* ---- Race ---- */
+
+.race-title {
+  font-size: 76px;
+}
+
+.lights {
+  position: relative;
+  isolation: isolate;
+  gap: 14px;
+  padding: 13px 20px;
+  background: none;
+  box-shadow: none;
+  --clay: #5a443d;
+  --r: 34px;
+}
+
+.lights i {
+  position: relative;
+  background: none;
+}
+
+.lights i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: background-color 0.15s;
+}
+
+.lights i.red {
+  --clay: #7c3a36;
+}
+
+.lights i.yellow {
+  --clay: #8a6a30;
+}
+
+.lights i.green {
+  --clay: #3d6a3a;
+}
+
+.lights i.on {
+  background: none;
+}
+
+.lights i.red.on {
+  --clay: #ff3b30;
+  box-shadow: 0 0 0 4px #ffd9d2;
+}
+
+.lights i.yellow.on {
+  --clay: #ffd51f;
+  box-shadow: 0 0 0 4px #fff3c4;
+}
+
+.lights i.green.on {
+  --clay: #35d04f;
+  box-shadow: 0 0 0 4px #d8ffd9;
+}
+
+.race-status {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--ink);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.race-wrap .track {
+  background: var(--skin) 0 0 / 520px #6c625c;
+  border: 13px solid #5fb43a;
+  border-width: 13px 0;
+  border-radius: 30px;
+  box-shadow: inset 0 6px 9px rgba(51, 25, 13, 0.45), inset 0 -4px 8px rgba(51, 25, 13, 0.3), var(--ground);
+}
+
+/* The dashes are little rolls of cream clay. */
+.lane {
+  border-bottom: 0;
+}
+
+.lane:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 8px;
+  background: radial-gradient(closest-side, #fff6e2 0 82%, rgba(255, 246, 226, 0) 100%) 0 0 / 46px 8px;
+  background: linear-gradient(90deg, transparent 0 10px, #fff3dc 10px 36px, transparent 36px) 0 0 / 46px 8px;
+  opacity: 0.9;
+}
+
+.lane.mine {
+  background: rgba(255, 210, 58, 0.3);
+}
+
+.race-car .cl {
+  position: relative;
+}
+
+.race-car.winner {
+  filter: none;
+}
+
+.you-tag {
+  z-index: 1;
+  padding: 3px 9px 1px;
+  background: #b8430a;
+  font-weight: 800;
+}
+
+.finish {
+  width: 30px;
+  background: repeating-conic-gradient(#fffaf0 0 25%, #3b2114 0 50%) 0 0 / 15px 15px;
+  box-shadow: 0 0 4px rgba(51, 25, 13, 0.5);
+}
+
+.go-btn.pedal {
+  --clay: var(--red);
+  --r: 54px;
+  background: none;
+  box-shadow: none;
+}
+
+.go-btn.pedal:disabled {
+  --clay: #b9aa9c;
+  background: none;
+  box-shadow: none;
+}
+
+/* ---- Sounds ---- */
+
+.sound-tab {
+  position: relative;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.sound-tab.on {
+  --clay: var(--c);
+  background: none;
+  transform: scale(1.16);
+}
+
+.sound-tile.playing {
+  background: none;
+  box-shadow: none;
+}
+
+.sound-tile.playing {
+  --clay: #ffe27a;
+}
+
+.float-note {
+  color: var(--ink);
+}
+
+/* ---- Phones held sideways ---- */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .abc-tile {
+    font-size: clamp(34px, 12vh, 54px);
+  }
+
+  /* The letters beside the picture, the word under both. */
+  .abc-overlay {
+    gap: 12px;
+  }
+
+  .abc-card {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 20px;
+  }
+
+  .abc-big {
+    margin: 0;
+    font-size: min(24vw, 32vh);
+  }
+
+  .abc-pic {
+    width: 42vh;
+  }
+
+  .abc-card .big-word {
+    grid-column: 1 / -1;
+    font-size: min(8vw, 13vh);
+  }
+
+  .mode-icon {
+    font-size: min(17vw, 34vh);
+  }
+
+  .dig-wrap {
+    padding-bottom: 2px;
+  }
+
+  .dig-frame {
+    grid-row: 1 / span 2;
+    margin: 6px 14px;
+  }
+
+  .dig-pit {
+    width: min(52vw, 72vh, 560px);
+  }
+
+  .race-wrap .lights {
+    padding: 9px 15px;
+  }
+
+  .dig-wrap .big-word {
+    font-size: clamp(26px, 5.4vw, 46px);
+  }
+}
+
+/* Many slabs popping in at once drop frames on an old tablet: big boards are just there. */
+.sound-tile.pop-in:not(.boing),
+.cp-thumb.pop-in:not(.boing),
+.mx-singers .pop-in:not(.boing) {
+  animation: none;
+}
+
+/* "Again!" on one line, the round button beside it still round. */
+.go-btn {
+  white-space: nowrap;
+  padding-block: 20px;
+}
+
+.again-row .round-btn {
+  flex: none;
+}
+
+/* The tray to count on is nearly plain: only the things on it should ask to be counted. */
+.count-field::before {
+  background: linear-gradient(rgba(180, 224, 245, 0.72), rgba(180, 224, 245, 0.72)), var(--skin) 0 0 / 760px var(--clay);
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .race-wrap .go-btn {
+    padding-block: 16px;
+  }
+}
