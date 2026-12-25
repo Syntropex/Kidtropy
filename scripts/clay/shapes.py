@@ -418,7 +418,7 @@ def _():
 def _(): v_truck(RED)
 @job('semi')
 def _():
-    chassis(-118,118,40); clay(box(-46,120,142,138,96,14),WHITE,lump=2.4); clay(box(-46,96,146,24,99,6),BLU,lump=.8); clay(box(44,96,44,120,96,14),RED,lump=1.8); clay(slab([(56,40),(56,96),(104,92),(118,80),(118,40)],92,14,smooth=False),RED,lump=1.6,smooth=8); clay(box(50,124,26,34,12,6,y=-47),GLASS,lump=.4,voxel=1.6)
+    chassis(-118,118,40); clay(box(-46,120,142,138,96,14),BLU,lump=2.4); clay(box(-46,120,146,26,99,6),WHITE,lump=.8); clay(box(44,96,44,120,96,14),RED,lump=1.8); clay(slab([(56,40),(56,96),(104,92),(118,80),(118,40)],92,14,smooth=False),RED,lump=1.6,smooth=8); clay(box(50,124,26,34,12,6,y=-47),GLASS,lump=.4,voxel=1.6)
     clay(cap([(30,150,-38),(30,196,-38)],7),GREY,lump=.4); lamp(114,66)
     for x in (-96,-52,34,86): wheel(x,26,25,hub=HUB)
 @job('garbage')
