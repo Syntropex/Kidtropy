@@ -94,7 +94,7 @@ export const music: Game = {
     };
 
     const roundBtn = (child: Node, label: string, onTap: () => void, cls = "") => {
-      const b = h("button", { class: `mx-round ${cls}`, "aria-label": label }, child);
+      const b = h("button", { class: `mx-round clay-ball clay-press ${cls}`, "aria-label": label }, child);
       b.addEventListener("click", onTap);
       return b;
     };
@@ -142,7 +142,7 @@ export const music: Game = {
           "div",
           { class: "mx-modes" },
           ...modes.map((m, i) => {
-            const b = h("button", { class: "mx-mode pop-in", style: `--c:${m.color}; animation-delay:${i * 60}ms`, "aria-label": m.label }, ...m.content);
+            const b = h("button", { class: `mx-mode clay clay-press${i % 2 ? " b" : ""} pop-in`, style: `--c:${m.color}; animation-delay:${i * 60}ms`, "aria-label": m.label }, ...m.content);
             b.addEventListener("click", () => {
               m.preview();
               m.go();
@@ -199,7 +199,7 @@ export const music: Game = {
         "div",
         { class: "mx-grid mx-singers", style: `--n:${items.length}` },
         ...items.map((it, i) => {
-          const b = h("button", { class: "mx-tile pop-in", style: `animation-delay:${i * 35}ms`, "aria-label": it.name }, pic(it));
+          const b = h("button", { class: `mx-tile clay clay-press${i % 2 ? " b" : ""} pop-in`, style: `animation-delay:${i * 35}ms`, "aria-label": it.name }, pic(it));
           b.addEventListener("click", () => animalPiano(it, page));
           return b;
         }),
@@ -215,7 +215,7 @@ export const music: Game = {
       let tapped = false;
       void loadBuffer(`/sounds/${item.id}.mp3`).then((b) => (buf = b));
       const playing: { i: number; stop: () => void }[] = [];
-      const singer = h("div", { class: "mx-singer pop-in" }, pic(item));
+      const singer = h("div", { class: "mx-singer clay-ball pop-in" }, pic(item));
       const bars = makeBars(
         signal,
         (i, at) => {
@@ -257,7 +257,7 @@ export const music: Game = {
         "div",
         { class: "mx-grid mx-songs", style: `--n:${songs.length}` },
         ...songs.map((s, i) => {
-          const b = h("button", { class: "mx-tile pop-in", style: `animation-delay:${i * 50}ms`, "aria-label": s.title }, songPicture(s), h("span", { class: "mx-badge", html: MUSIC_ART.songs }));
+          const b = h("button", { class: `mx-tile clay clay-press${i % 2 ? " b" : ""} pop-in`, style: `animation-delay:${i * 50}ms`, "aria-label": s.title }, songPicture(s), h("span", { class: "mx-badge", html: MUSIC_ART.songs }));
           b.addEventListener("click", () => songPlay(s, page));
           return b;
         }),

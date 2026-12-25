@@ -34,24 +34,16 @@
 
 .mx-round {
   border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.mx-round:active,
-.mx-mode:active,
-.mx-tile:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
-}
 
 .mx-round .ico,
 .mx-round .mx-svg {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   display: block;
 }
 
@@ -59,14 +51,14 @@
   font-size: 36px;
 }
 
-.mx-svg svg {
+.mx-svg > * {
   width: 100%;
   height: 100%;
   display: block;
 }
 
 .mx-round.on {
-  box-shadow: 0 0 0 5px #ffeb3b, var(--shadow);
+  --clay: #ffd23a;
 }
 
 .mx-again {
@@ -110,16 +102,13 @@
 }
 
 .mx-mode {
-  border-radius: var(--radius);
-  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.35), transparent 60%), var(--c);
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.22);
+  --clay: var(--c);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: calc(var(--cell, 200px) * 0.04);
   padding: calc(var(--cell, 200px) * 0.1);
-  overflow: hidden;
 }
 
 .mx-mode-art {
@@ -131,8 +120,8 @@
   pointer-events: none;
 }
 
-.mx-mode-art svg,
-.mx-mode-art .ico {
+.mx-mode-art .cl,
+.mx-mode-art .mx-bird {
   width: 100%;
   height: 100%;
 }
@@ -152,8 +141,8 @@
 
 .mx-mini-keys i {
   flex: 1;
-  border-radius: 6px;
-  border: 3px solid #2b2b3a;
+  border-radius: 7px;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.6), inset 0 -3px 3px rgba(51, 25, 13, 0.3), 0 2px 3px rgba(51, 25, 13, 0.4);
 }
 
 .mx-mini-keys i:nth-child(1) { background: #ef5350; }
@@ -202,9 +191,6 @@
 }
 
 .mx-tile {
-  border-radius: 26px;
-  background: #fff;
-  box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -227,7 +213,6 @@
 
 .mx-songs .mx-tile {
   position: relative;
-  background: radial-gradient(circle at 50% 40%, #fff 0 55%, #fff3e0 100%);
 }
 
 .mx-badge {
@@ -239,7 +224,7 @@
   pointer-events: none;
 }
 
-.mx-badge svg {
+.mx-badge .cl {
   width: 100%;
   height: 100%;
 }
@@ -273,10 +258,10 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 16px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #8d6e63, #a1887f 50%, #6d4c41);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  width: 22px;
+  border-radius: 11px;
+  background: var(--skin) 0 0 / 300px #a8703d;
+  box-shadow: inset 5px 0 5px rgba(255, 255, 255, 0.3), inset -5px 0 6px rgba(51, 25, 13, 0.4), 0 4px 7px rgba(51, 25, 13, 0.4);
 }
 
 .mx-keys::before {
@@ -294,11 +279,8 @@
   flex: 1 1 0;
   min-height: 0;
   width: var(--len);
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.08)),
-    var(--c);
-  box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18), 0 5px 0 rgba(0, 0, 0, 0.2);
+  --clay: var(--c);
+  --r: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -306,25 +288,22 @@
   cursor: pointer;
 }
 
-/* The two little nails holding each bar. */
-.mx-key::before,
-.mx-key::after {
-  content: "";
+/* The two balls of cream clay holding each bar. */
+.mx-nail {
   position: absolute;
-  width: 12px;
-  height: 12px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff, #b0bec5 60%, #78909c);
+  background: url("/clay/s-ball.webp") 0 0 / 100% 100%, #fff3dc;
+  box-shadow: 0 1px 3px rgba(51, 25, 13, 0.5);
   top: 50%;
-  margin-top: -6px;
+  margin-top: -10px;
+  left: 18px;
 }
 
-.mx-key::before {
-  left: 14px;
-}
-
-.mx-key::after {
-  right: 14px;
+.mx-nail + .mx-nail {
+  left: auto;
+  right: 18px;
 }
 
 .mx-key .mx-key-pic {
@@ -345,8 +324,8 @@
     left: 0;
     right: 0;
     width: auto;
-    height: 16px;
-    background: linear-gradient(180deg, #a1887f, #8d6e63 50%, #6d4c41);
+    height: 22px;
+    box-shadow: inset 0 5px 5px rgba(255, 255, 255, 0.3), inset 0 -5px 6px rgba(51, 25, 13, 0.4), 0 4px 7px rgba(51, 25, 13, 0.4);
   }
   .mx-keys::before {
     top: 24%;
@@ -358,22 +337,17 @@
     width: auto;
     height: calc(100% - var(--i) * 3.8%);
     max-width: 150px;
-    background:
-      linear-gradient(90deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.08)),
-      var(--c);
   }
-  .mx-key::before,
-  .mx-key::after {
+  .mx-nail,
+  .mx-nail + .mx-nail {
     left: 50%;
     right: auto;
-    margin: 0 0 0 -6px;
+    top: 18px;
+    margin: 0 0 0 -10px;
   }
-  .mx-key::before {
-    top: 14px;
-  }
-  .mx-key::after {
+  .mx-nail + .mx-nail {
     top: auto;
-    bottom: 14px;
+    bottom: 18px;
   }
   .mx-key .mx-key-pic {
     width: 78%;
@@ -385,13 +359,9 @@
   animation: mx-hit 0.35s;
 }
 
+/* The bars to leave alone for now are pale, so the one to tap stands out. */
 .mx-keys.guiding .mx-key:not(.next) {
-  filter: saturate(0.6);
-  box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.45), 0 5px 0 rgba(0, 0, 0, 0.12);
-}
-
-.mx-key.next {
-  filter: brightness(1.08) saturate(1.15);
+  --clay: var(--pale);
 }
 
 /* A star on the bar to tap next. */
@@ -419,7 +389,7 @@
 @media (orientation: landscape) {
   .mx-star {
     left: 50%;
-    top: 24%;
+    top: 46%;
   }
 }
 
@@ -429,8 +399,10 @@
   }
 }
 
+/* The bar to tap: a fat cream rim round it. */
 .mx-key.next {
   z-index: 2;
+  box-shadow: 0 0 0 7px #fffaf0, 0 5px 14px 8px rgba(51, 25, 13, 0.3);
   animation: mx-glow 1.1s ease-in-out infinite;
 }
 
@@ -444,8 +416,7 @@
 
 @keyframes mx-hit {
   25% {
-    transform: scale(0.93);
-    filter: brightness(1.3);
+    transform: scale(0.95, 0.86);
   }
   65% {
     transform: scale(1.04);
@@ -455,11 +426,10 @@
 @keyframes mx-glow {
   0%,
   100% {
-    box-shadow: 0 0 0 5px #fff, 0 0 16px 6px rgba(255, 255, 255, 0.8), 0 5px 0 rgba(0, 0, 0, 0.2);
+    transform: none;
   }
   50% {
-    box-shadow: 0 0 0 8px #fff, 0 0 36px 18px #fff59d, 0 5px 0 rgba(0, 0, 0, 0.2);
-    transform: scale(1.03);
+    transform: scale(1.035);
   }
 }
 
@@ -475,7 +445,6 @@
   position: absolute;
   width: clamp(40px, 7vh, 64px);
   height: clamp(40px, 7vh, 64px);
-  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.15));
   animation: mx-float 1.1s ease-out forwards;
 }
 
@@ -505,9 +474,6 @@
 .mx-singer {
   width: 76px;
   height: 76px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -548,8 +514,8 @@
   flex: 1;
   height: 24px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.7);
-  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.1);
+  background: var(--skin) 0 0 / 300px #cfe9f6;
+  box-shadow: inset 0 4px 5px rgba(51, 25, 13, 0.35), inset 0 -2px 3px rgba(255, 255, 255, 0.7);
   overflow: hidden;
 }
 
@@ -559,6 +525,7 @@
   border-radius: 12px;
   background: linear-gradient(90deg, #ef5350, #ff9800, #ffd600, #66bb6a, #26c6da, #42a5f5, #7e57c2, #ec407a);
   background-size: max(100%, 300px) 100%;
+  box-shadow: inset 0 4px 4px rgba(255, 255, 255, 0.45), inset 0 -4px 5px rgba(51, 25, 13, 0.3);
   transition: width 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
 }
 
@@ -588,9 +555,8 @@
 
 .mx-pad {
   min-height: 0;
-  border-radius: 36px;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.5) 0 35%, rgba(255, 255, 255, 0) 70%), var(--c);
-  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.16), 0 7px 0 rgba(0, 0, 0, 0.2);
+  --clay: var(--c);
+  --r: 48px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -598,7 +564,7 @@
   touch-action: none;
 }
 
-.mx-pad svg {
+.mx-pad .cl {
   position: absolute;
   inset: 8%;
   width: 84%;
@@ -617,15 +583,14 @@
 @keyframes mx-pad-hit {
   30% {
     transform: scale(0.9);
-    filter: brightness(1.3);
-    box-shadow: 0 0 0 8px #fff, 0 0 40px 14px rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 9px #fffaf0;
   }
 }
 
 @keyframes mx-pad-beat {
   30% {
     transform: scale(0.96);
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.85), 0 7px 0 rgba(0, 0, 0, 0.2);
+    box-shadow: 0 0 0 6px #fffaf0;
   }
 }
 
@@ -633,9 +598,7 @@
   flex: none;
   width: 84px;
   height: 66px;
-  border-radius: 33px;
-  background: #fff;
-  box-shadow: var(--shadow);
+  --r: 38px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -643,14 +606,14 @@
   touch-action: none;
 }
 
-.mx-beat-btn svg {
+.mx-beat-btn .cl {
+  width: auto;
   height: 100%;
   pointer-events: none;
 }
 
 .mx-beat-btn.on {
-  background: #fff8e1;
-  box-shadow: 0 0 0 5px #ffca28, var(--shadow);
+  --clay: #ffd23a;
 }
 
 .mx-beat-btn.tick {
@@ -677,7 +640,7 @@
 }
 
 .mx-inst.on {
-  box-shadow: 0 0 0 5px #ffeb3b, var(--shadow);
+  --clay: #ffd23a;
   transform: scale(1.08);
 }
 
@@ -702,7 +665,7 @@
   filter: brightness(0.38) contrast(1.2);
 }
 
-.mx-tile .pic.art svg {
+.mx-tile .pic.art .cl {
   width: 100%;
   height: 100%;
 }
@@ -742,16 +705,22 @@
   transform-origin: 50% 90%;
 }
 
-.mx-parrot svg {
+/* The bird, and its lower beak behind it as a piece of its own. */
+.mx-bird {
+  position: relative;
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   pointer-events: none;
 }
 
-.mx-parrot .beak-bottom {
-  transform-box: fill-box;
-  transform-origin: 0% 0%;
+.mx-bird .cl {
+  position: absolute;
+  inset: 0;
+}
+
+.mx-bird .beak-bottom {
+  transform-origin: 60% 36%;
 }
 
 .mx-parrot.talking,
@@ -768,7 +737,6 @@
 }
 
 .mx-parrot.sad {
-  filter: saturate(0.5);
   transform: rotate(-6deg);
 }
 
@@ -802,17 +770,13 @@
   position: relative;
   width: min(36vw, 22vh, 170px);
   aspect-ratio: 1;
+  --clay: var(--red);
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff8a80, #e53935 70%);
-  box-shadow: 0 0 0 calc(var(--lvl) * 26px) rgba(255, 82, 82, 0.35), 0 8px 0 #b71c1c;
+  box-shadow: 0 0 0 calc(var(--lvl) * 26px) rgba(255, 90, 80, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
   transition: box-shadow 0.08s;
-}
-
-.mx-mic:active {
-  transform: translateY(5px);
 }
 
 .mx-mic > .ico {
@@ -868,9 +832,9 @@
   width: 40%;
   height: 40%;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
-  padding: 8%;
+  background: #fff3dc;
+  box-shadow: 0 2px 5px rgba(51, 25, 13, 0.45);
+  padding: 9%;
 }
 
 .mx-mic-off .ico {
@@ -886,9 +850,6 @@
 .mx-voice {
   width: min(24vw, 13vh, 110px);
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: var(--shadow);
   padding: 16px;
   display: flex;
   align-items: center;
@@ -938,17 +899,17 @@
 }
 
 .mx-seq-head {
-  border-radius: 16px;
-  background: var(--c);
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
+  --clay: var(--c);
+  --r: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
 }
 
-.mx-seq-head svg,
+.mx-seq-head .cl,
 .mx-seq-head .pic {
+  width: auto;
   height: 100%;
   max-width: 100%;
   pointer-events: none;
@@ -958,29 +919,21 @@
   aspect-ratio: 1;
 }
 
+/* An empty place is a dent in the clay; a filled one is a lump of the row's color. */
 .mx-cell {
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.08);
-  transition: background 0.1s;
+  background: #f4e3c4;
+  box-shadow: inset 0 4px 5px rgba(51, 25, 13, 0.3), inset 0 -2px 2px rgba(255, 255, 255, 0.8);
   position: relative;
 }
 
 .mx-cell.alt {
-  background: rgba(255, 255, 255, 0.62);
+  background: #e4cda4;
 }
 
 .mx-cell.on {
   background: var(--c);
-  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2), 0 3px 0 rgba(0, 0, 0, 0.15);
-}
-
-.mx-cell.on::after {
-  content: "";
-  position: absolute;
-  inset: 30%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 3px 5px 6px rgba(255, 255, 255, 0.55), inset -3px -6px 7px rgba(51, 25, 13, 0.32), 0 3px 5px rgba(51, 25, 13, 0.4);
 }
 
 .mx-cell.now {
@@ -989,7 +942,6 @@
 }
 
 .mx-cell.on.now {
-  filter: brightness(1.2);
   transform: scale(1.08);
 }
 
@@ -1004,12 +956,10 @@
   min-height: 0;
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius);
+  border-radius: 34px;
   margin-bottom: 8px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 60px),
-    linear-gradient(180deg, #311b92, #4a148c 60%, #1a237e);
-  box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.25);
+  background: var(--skin) 0 0 / 520px #4b2a86;
+  box-shadow: inset 0 8px 12px rgba(20, 5, 40, 0.5), inset 0 -8px 12px rgba(20, 5, 40, 0.4);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -1023,7 +973,6 @@
   opacity: 0.4;
   transition: opacity 0.15s, background 0.15s;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 
 .mx-lights i:nth-child(1) { left: -20%; top: -20%; }
@@ -1041,7 +990,7 @@
   transform-origin: 50% 0;
 }
 
-.mx-ball svg {
+.mx-ball .cl {
   width: 100%;
   height: 100%;
 }
@@ -1088,7 +1037,6 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.3));
 }
 
 .mx-dancer-in .pic {
@@ -1125,7 +1073,7 @@
   60% { transform: rotate(18deg) translateY(10%); }
 }
 
-.mx-progress-pic.mx-svg svg {
+.mx-progress-pic .cl {
   width: 100%;
   height: 100%;
 }
@@ -1140,5 +1088,16 @@
   }
   .mx-voice {
     width: min(12vw, 18vh, 130px);
+  }
+}
+
+/* A phone on its side: lower pads and cells, so their corners are smaller. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .mx-pad,
+  .mx-mode {
+    --r: 34px;
+  }
+  .mx-beat-btn {
+    --r: 28px;
   }
 }

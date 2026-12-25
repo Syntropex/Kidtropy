@@ -1,11 +1,11 @@
 /**
  * Colors — "Tap the blue truck!"
  */
-import { colorCar, colorTruck, raceCar } from "../art/art";
 import { speak } from "../lib/speech";
 import { settings } from "../lib/store";
 import { bounce, choiceGrid, icon, h, makeDeck, pickOne, reward, shuffle, wait, wiggle } from "../lib/ui";
 import { COLOR_YES, line } from "../voice/lines";
+import { clayImg } from "./clay-pics";
 import type { Game } from "./types";
 
 export const COLORS = [
@@ -21,10 +21,11 @@ export const COLORS = [
   { name: "brown", css: "#8d6e63" },
 ];
 
+/** One clay picture for each color (public/clay/car_red.webp, …), modelled in the colors above. */
 const SHAPES = [
-  { name: "car", draw: colorCar },
-  { name: "truck", draw: colorTruck },
-  { name: "race car", draw: raceCar },
+  { name: "car", file: "car" },
+  { name: "truck", file: "truck" },
+  { name: "race car", file: "race" },
 ];
 
 export const colors: Game = {
@@ -55,7 +56,7 @@ export const colors: Game = {
       choiceGrid(board, n);
       board.replaceChildren(
         ...options.map((c) => {
-          const b = h("button", { class: "choice pop-in", "aria-label": `${c.name} ${shape.name}` }, h("span", { class: "pic art", html: shape.draw(c.css) }));
+          const b = h("button", { class: "choice pop-in", "aria-label": `${c.name} ${shape.name}` }, h("span", { class: "pic art", html: clayImg(`${shape.file}_${c.name}`) }));
           b.onclick = async () => {
             if (done || !live()) return;
             if (c === target) {

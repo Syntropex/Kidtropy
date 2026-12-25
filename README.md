@@ -53,7 +53,7 @@ Right answers earn ⭐ stars, and every 5 stars unlocks a sticker for the sticke
 
 ## Privacy
 
-Kidtropy stores stars and settings only in the browser on your device (`localStorage`). There is no backend, database, analytics or account. When the microphone is used, the *browser's own* speech service (Apple's or Google's) turns speech into text; Kidtropy never records or uploads audio.
+Kidtropy stores stars and settings only in the browser on your device (`localStorage`). There is no backend, database, analytics or account. In Talk Time, the *browser's own* speech service (Apple's or Google's) turns speech into text. In Music, the parrot records up to three seconds at a time so it can say them back: the recording is kept only in the device's memory while the parrot's screen is open, and is never saved or uploaded.
 
 ## Development
 
@@ -71,7 +71,8 @@ Plain TypeScript and Vite with no UI framework: the app code is about 30 KB gzip
 | | Where | How it's made |
 |---|---|---|
 | 🗣️ Voice | `public/voice/*.mp3` | `npm run voice` records every sentence in `src/voice/lines.ts` with the open-source [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) voice (needs `python3`, `ffmpeg`, and `pip install kokoro-onnx soundfile`; the model downloads once). Only new sentences are recorded. |
-| 🖼️ Pictures | `public/pics/*.webp` | [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D (MIT), plus original SVG drawings in `src/art/art.ts`. |
+| 🧱 Clay | `public/clay/*.webp` | The app's look. Pictures modelled in Blender by `scripts/clay/shapes.py` and cut by `scripts/clay/pack.py`, which also writes `src/data/clay.json` (which emoji each one stands for) and `src/data/clay-items.json` (which catalog item). Needs `pip install bpy fonttools numpy scipy pillow`. The surfaces buttons are made of are by `scripts/clay/slabs.py`; `src/clay.css` lists the classes. |
+| 🖼️ Pictures | `public/pics/*.webp` | [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji) 3D (MIT) for whatever has no clay picture, plus original SVG drawings in `src/art/art.ts`. |
 | 🔊 Sounds | `public/sounds/*.mp3` | `npm run sounds` downloads CC0 recordings from Freesound (list in `scripts/sounds/fetch.py`), keeps the best seconds and evens the volume. |
 
 `npm test` fails if a sentence has no recorded clip, so new phrases don't silently fall back to the robot voice. See [CREDITS.md](CREDITS.md).

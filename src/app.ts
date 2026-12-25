@@ -25,7 +25,7 @@ function header(opts: { back?: boolean; title?: string; icon?: string } = {}) {
     { class: "top" },
     opts.back
       ? h("a", { class: "home-btn", href: "#/", "aria-label": "Home", onclick: () => sfx.tap() }, icon("🏠"))
-      : h("div", { class: "logo", "aria-label": "Kidtropy" }, h("span", { class: "logo-mark" }, icon("🚜")), h("span", { class: "logo-text" }, "Kidtropy")),
+      : h("div", { class: "logo" }, h("img", { class: "logo-word", src: "/clay/wordmark.webp", alt: "Kidtropy", width: "900", height: "160", draggable: "false" })),
     opts.title
       ? h("div", { class: `title${opts.title.length > 13 ? " long" : ""}` }, opts.icon ? icon(opts.icon) : "", h("span", { class: "title-text" }, opts.title))
       : h("div", { class: "spacer" }),
@@ -48,11 +48,33 @@ function startScreen() {
     h(
       "div",
       { class: "start" },
-      h("div", { class: "start-parade", "aria-hidden": "true" }, ...["🚚", "🦖", "🚜", "🐄", "🏎️"].map((g) => icon(g))),
-      h("h1", { class: "start-title" }, "Kidtropy"),
-      h("button", { class: "play-btn", onclick: go, "aria-label": "Play" }, "▶"),
-      h("p", { class: "start-note" }, "Turn the sound on! 🔊"),
+      scenery(),
+      h("h1", { class: "start-title" }, h("img", { src: "/clay/wordmark.webp", alt: "Kidtropy", width: "900", height: "160", draggable: "false" })),
+      h("button", { class: "play-btn", onclick: go, "aria-label": "Play" }, h("img", { src: "/clay/play.webp", alt: "", draggable: "false" })),
+      h("p", { class: "start-note" }, "Turn the sound on! ", icon("🔊")),
+      h("div", { class: "start-parade", "aria-hidden": "true" }, ...["🏗️", "🐄", "🚚", "🏎️"].map((g) => icon(g))),
     ),
+  );
+}
+
+/** The clay world behind the start and home screens. Still; the dinosaur squashes when it is poked. */
+function scenery() {
+  const dino = h("img", { class: "w-dino", src: "/clay/world-dino.webp", alt: "", draggable: "false" });
+  dino.addEventListener("pointerdown", () => {
+    if (!unlocked) return;
+    dino.classList.remove("poked");
+    void dino.offsetWidth;
+    dino.classList.add("poked");
+    sfx.pop();
+  });
+  return h(
+    "div",
+    { class: "world", "aria-hidden": "true" },
+    h("i", { class: "w-sun" }),
+    h("i", { class: "w-cloud" }),
+    h("i", { class: "w-cloud two" }),
+    h("i", { class: "w-hills" }),
+    dino,
   );
 }
 
@@ -60,8 +82,8 @@ function home() {
   const themeRow = h(
     "div",
     { class: "theme-row", role: "group", "aria-label": "What do you like?" },
-    h("button", { class: `theme-chip${settings.themes.length === 0 ? " on" : ""}`, style: "--c:#5c6bc0", "data-theme": "all", "aria-label": "Everything" }, icon("🌈")),
-    ...THEMES.map((t) => h("button", { class: `theme-chip${settings.themes.includes(t.id) ? " on" : ""}`, style: `--c:${t.color}`, "data-theme": t.id, "aria-label": t.label }, icon(t.icon))),
+    h("button", { class: `theme-chip clay-ball${settings.themes.length === 0 ? " on" : ""}`, style: "--c:#5c6bc0", "data-theme": "all", "aria-label": "Everything" }, icon("🌈")),
+    ...THEMES.map((t) => h("button", { class: `theme-chip clay-ball${settings.themes.includes(t.id) ? " on" : ""}`, style: `--c:${t.color}`, "data-theme": t.id, "aria-label": t.label }, icon(t.icon))),
   );
   themeRow.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(".theme-chip");
@@ -89,7 +111,7 @@ function home() {
       h(
         "button",
         {
-          class: `grade-chip${x.id === g ? " on" : ""}`,
+          class: `grade-chip clay clay-press${x.id === g ? " on" : ""}`,
           style: `--c:${x.color}`,
           "aria-label": x.label,
           onclick: () => {
@@ -110,7 +132,7 @@ function home() {
       h(
         "button",
         {
-          class: `section-tab${x.id === section ? " on" : ""}`,
+          class: `section-tab clay${x.id === section ? " on" : ""}`,
           style: `--c:${x.color}`,
           role: "tab",
           "aria-selected": String(x.id === section),
@@ -130,11 +152,24 @@ function home() {
 
   app.replaceChildren(
     header(),
-    h("main", { class: "home" }, gradeRow, tabs, section === "play" ? themeRow : "", sectionTiles(section, g)),
     h(
-      "footer",
-      { class: "home-foot" },
-      h("button", { class: "grownup-btn", "aria-label": "Grown-ups: press and hold" }, "🔒 Grown-ups (hold)"),
+      "main",
+      { class: "home", style: `--ground-c:${SECTIONS.find((x) => x.id === section)!.color}` },
+      scenery(),
+      gradeRow,
+      tabs,
+      // The thick layer of clay the section's things stand on, in the color of its tab.
+      h(
+        "div",
+        { class: "ground" },
+        section === "play" ? themeRow : "",
+        sectionTiles(section, g),
+        h(
+          "footer",
+          { class: "home-foot" },
+          h("button", { class: "grownup-btn clay", "aria-label": "Grown-ups: press and hold" }, icon("🔒"), h("span", {}, "Grown-ups (hold)")),
+        ),
+      ),
     ),
   );
   holdToOpen(app.querySelector(".grownup-btn")!, () => (location.hash = "#/grownups"));
@@ -145,13 +180,27 @@ function home() {
 
 type Section = "play" | "practice" | "learn" | "tools" | "quiz";
 const SECTIONS: { id: Section; label: string; icon: string; color: string; say: string }[] = [
-  { id: "play", label: "Play", icon: "🎮", color: "#ef5350", say: LEARN_SAY.play },
-  { id: "practice", label: "Practice", icon: "🎯", color: "#29b6f6", say: LEARN_SAY.practiceSection },
-  { id: "learn", label: "Learn", icon: "📚", color: "#7e57c2", say: LEARN_SAY.learnSection },
-  { id: "tools", label: "Tools", icon: "🧰", color: "#26a69a", say: LEARN_SAY.toolsSection },
-  { id: "quiz", label: "Quiz", icon: "✅", color: "#ffa726", say: LEARN_SAY.quizSection },
+  { id: "play", label: "Play", icon: "🎮", color: "#79cf4f", say: LEARN_SAY.play },
+  { id: "practice", label: "Practice", icon: "🎯", color: "#ffc93c", say: LEARN_SAY.practiceSection },
+  { id: "learn", label: "Learn", icon: "📚", color: "#b795f0", say: LEARN_SAY.learnSection },
+  { id: "tools", label: "Tools", icon: "🧰", color: "#52cabd", say: LEARN_SAY.toolsSection },
+  { id: "quiz", label: "Quiz", icon: "✅", color: "#f991b9", say: LEARN_SAY.quizSection },
 ];
-const AREA_COLORS: Record<string, string> = { math: "#29b6f6", reading: "#ff7043", world: "#66bb6a", french: "#3f51b5" };
+const AREA_COLORS: Record<string, string> = { math: "#67c8fa", reading: "#ff9878", world: "#ffd95a", french: "#9db0ff" };
+
+/** Each game's color as bright clay, light enough for dark letters. Sounds is yellow: its green would sink into the grass. */
+const TILE_CLAY: Record<string, string> = {
+  sounds: "#ffd84f",
+  draw: "#ff8db4",
+  music: "#93acff",
+  talk: "#c09cf7",
+  find: "#ff8d7c",
+  count: "#5fc8fa",
+  colors: "#e795f2",
+  dig: "#e0b48c",
+  race: "#ff7f72",
+  abc: "#ffb74d",
+};
 
 function currentSection(): Section {
   try {
@@ -174,7 +223,7 @@ function setSection(s: Section) {
 function tile(href: string, title: string, glyph: string, color: string, i: number, extra?: HTMLElement) {
   return h(
     "a",
-    { class: "game-tile pop-in", href, style: `--c:${color}; animation-delay:${i * 40}ms`, "aria-label": title, onclick: () => sfx.pop() },
+    { class: `game-tile clay clay-press${i % 2 ? " b" : ""}`, href, style: `--c:${color}`, "aria-label": title, onclick: () => sfx.pop() },
     h("span", { class: "tile-icon", "aria-hidden": "true" }, icon(glyph)),
     h("span", { class: "tile-label" }, title),
     extra ?? "",
@@ -195,7 +244,7 @@ function byArea<T extends { area: string }>(things: T[], make: (t: T, i: number)
   for (const a of AREA_HEADS) {
     const mine = things.filter((t) => (a.id === "math" ? t.area === "math" || t.area === "world" : t.area === a.id));
     if (a.id === "world" || !mine.length) continue;
-    wrap.append(h("h3", { class: "area-head", style: `--c:${AREA_COLORS[a.id]}` }, icon(a.icon), a.label), h("div", { class: "game-grid" }, ...mine.map((t) => make(t, i++))));
+    wrap.append(h("h3", { class: "area-head clay", style: `--c:${AREA_COLORS[a.id]}` }, icon(a.icon), a.label), h("div", { class: "game-grid" }, ...mine.map((t) => make(t, i++))));
   }
   return wrap;
 }
@@ -205,20 +254,20 @@ function sectionTiles(section: Section, g: Grade): HTMLElement {
     tiles.length ? h("div", { class: "game-grid" }, ...tiles) : h("p", { class: "empty-section" }, "Coming soon!");
   switch (section) {
     case "play":
-      return grid(...GAMES.map((x, i) => tile(`#/${x.id}`, x.title, x.icon, x.color, i)));
+      return grid(...GAMES.map((x, i) => tile(`#/${x.id}`, x.title, x.icon, TILE_CLAY[x.id] ?? x.color, i)));
     case "practice":
       return byArea(skillsFor(g), (s, i) => tile(`#/skill/${s.id}`, s.title, s.icon, AREA_COLORS[s.area], i));
     case "learn":
-      return byArea(lessonsFor(g), (l, i) => tile(`#/lesson/${l.id}`, l.title, l.icon, l.area === "french" ? AREA_COLORS.french : "#7e57c2", i));
+      return byArea(lessonsFor(g), (l, i) => tile(`#/lesson/${l.id}`, l.title, l.icon, AREA_COLORS[l.area], i));
     case "tools":
-      return grid(...toolsFor(g).map((t, i) => tile(`#/tool/${t.id}`, t.title, t.icon, "#26a69a", i)));
+      return grid(...toolsFor(g).map((t, i) => tile(`#/tool/${t.id}`, t.title, t.icon, "#ffdf6b", i)));
     case "quiz":
       return byArea(skillsFor(g), (s, i) => {
           // A quiz never taken shows no star slots; once taken, its best score's stars (even none).
           const r = record(s.id);
           const stars = starsFor(r.best);
           const badge = r.quizzes
-            ? h("span", { class: "tile-stars", "aria-label": `${stars} stars` }, ...[0, 1, 2].map((k) => h("i", { class: k < stars ? "on" : "" })))
+            ? h("span", { class: "tile-stars", "aria-label": `${stars} stars` }, ...[0, 1, 2].map((k) => h("i", { class: `clay-star${k < stars ? "" : " off"}` })))
             : undefined;
           return tile(`#/quiz/${s.id}`, s.title, s.icon, AREA_COLORS[s.area], i, badge);
         });
@@ -256,9 +305,9 @@ function stickers() {
       items.length
         ? h(
             "div",
-            { class: "sticker-grid" },
+            { class: "sticker-grid clay" },
             ...items.map((i) =>
-              h("button", { class: "sticker pop-in", "aria-label": i.name, onclick: (e: Event) => (bounce(e.currentTarget as Element), void speak(line.tapItem(i))) }, pic(i)),
+              h("button", { class: "sticker clay-ball clay-press pop-in", "aria-label": i.name, onclick: (e: Event) => (bounce(e.currentTarget as Element), void speak(line.tapItem(i))) }, pic(i)),
             ),
           )
         : h("div", { class: "empty-book" }, h("div", { class: "big-emoji" }, icon("⭐")), h("p", {}, "Play games to win stars and stickers!")),
@@ -436,9 +485,9 @@ function grownups() {
         h(
           "p",
           {},
-          "Kidtropy has no accounts, ads, tracking or analytics. Stars and settings are stored only on this device. When the microphone is used, the browser's own speech service (Apple or Google) turns speech into text; Kidtropy never records or uploads audio.",
+          "Kidtropy has no accounts, ads, tracking or analytics. Stars and settings are stored only on this device. In Talk Time, the browser's own speech service (Apple or Google) turns what your kid says into text. In Music, the parrot records up to three seconds at a time so it can say them back: the recording is kept only in this device's memory while the parrot's screen is open, and is never saved or sent anywhere.",
         ),
-        h("p", {}, "Voice: Kokoro (open source). Pictures: Microsoft Fluent Emoji (MIT) and original drawings. Animal and vehicle sounds: Freesound.org recordists (CC0)."),
+        h("p", {}, "Voice: Kokoro (open source). Pictures: clay models and drawings made for Kidtropy, and Microsoft Fluent Emoji (MIT). Animal and vehicle sounds: Freesound.org recordists (CC0)."),
         h("p", {}, "Free and open source: ", h("a", { href: "https://github.com/syntropex/kidtropy", target: "_blank", rel: "noopener" }, "github.com/syntropex/kidtropy")),
       ),
     ),

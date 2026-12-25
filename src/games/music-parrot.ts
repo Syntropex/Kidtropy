@@ -122,9 +122,9 @@ export function parrot(kit: Kit) {
     html: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="100"/></svg>`,
   });
   const micOff = h("span", { class: "mx-mic-off hidden" }, icon("❌"));
-  const mic = h("button", { class: "mx-mic", "aria-label": "Talk" }, icon("🎤"), ring, micOff);
+  const mic = h("button", { class: "mx-mic clay-ball clay-press", "aria-label": "Talk" }, icon("🎤"), ring, micOff);
   const voiceBtns = VOICES.slice(1).map((v) => {
-    const b = h("button", { class: `mx-voice pop-in`, "aria-label": `${v.id} voice` }, v.face());
+    const b = h("button", { class: "mx-voice clay-ball clay-press pop-in", "aria-label": `${v.id} voice` }, v.face());
     b.addEventListener("click", () => {
       bounce(b);
       play(v, b);

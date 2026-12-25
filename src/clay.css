@@ -1,0 +1,487 @@
+/* Kidtropy in clay: the material everything on the screen is made of.
+ *
+ * A surface is three things: a color (--clay), light and shade laid over it (public/clay/s-*.webp,
+ * white and dark alpha, so one small picture works on every color), and a soft shadow on the ground.
+ * They are drawn by ::before and ::after, so the element itself keeps no background or box-shadow
+ * and stays free for its content. No blend modes, no filters, nothing that moves by itself.
+ *
+ * CLASSES (add to any element; set --clay for the color)
+ *   .clay         a thick slab with soft, hand-cut corners. --r is the corner size (default 40px)
+ *   .clay.b       the same, cut a little differently. Use for every other tile in a row
+ *   .clay-ball    a round, slightly flattened ball: round buttons, bubbles
+ *   .clay-well    a hollow pressed into the clay: fields, boards, trays that hold things
+ *   .clay-press   squashes under a finger (put it on anything that can be tapped)
+ *   .clay-frame   a thick clay rim round a picture or a canvas (--clay is the rim)
+ *   .clay-mat     a flat sheet of clay with the thumbprints showing, for big plain areas
+ *   .clay-star    a small star (--clay colors it; gold by default)
+ *   --veil        set on a slab to fade the thumbprints under a picture (a see-through color)
+ *   .clay-title   chunky display letters (Chango), for short words
+ * STATES that work on any slab: .right (turns yellow, with a rim), .fade, .tried
+ * COLORS  --sky --cream --red --orange --yellow --green --teal --blue --purple --pink --brown --ink
+ * FONTS   --display (Chango), --font (Grandstander). Letters a child is learning to read or trace
+ *         keep the fonts they had (--letters, --t-font, Andika): their shapes are part of the lesson.
+ *
+ * These existing classes are clay already: .round-btn .prompt-btn .go-btn .choice .number-btn
+ * .mode-btn .chip .home-btn .star-count .count-field .q-stage. Give them a color with --clay.
+ */
+
+@font-face {
+  font-family: Chango;
+  src: url("/clay/chango.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Grandstander;
+  src: url("/clay/grandstander.woff2") format("woff2");
+  font-weight: 500 800;
+  font-display: swap;
+}
+
+:root {
+  --sky: #7cc8ee;
+  --cream: #fff3dc;
+  --red: #e5382f;
+  --orange: #f5811f;
+  --yellow: #fbbd23;
+  --green: #4db53c;
+  --teal: #1fa597;
+  --blue: #2b83db;
+  --purple: #8a50d2;
+  --pink: #ee6ba0;
+  --brown: #7a4526;
+  --ink: #33190d;
+  --font: Grandstander, ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", Nunito, "Varela Round", system-ui, sans-serif;
+  /* Letters and numbers a child is learning: the plain rounded faces they always had. */
+  --letters: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Varela Round", system-ui, -apple-system, sans-serif;
+  --display: Chango, Grandstander, ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+  --skin: url("/clay/s-skin.webp");
+  --ground: 0 9px 13px 1px rgba(51, 25, 13, 0.38);
+}
+
+/* ---- The world behind every screen: still, so nothing moves behind a question ---- */
+
+body {
+  background: var(--sky);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: var(--skin) 0 0 / 760px;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+body::after {
+  left: 0;
+  right: 0;
+  /* The two plain hills at the left of the picture (its shape is 1440 x 286; the trees stay out of
+     sight, so nothing busy sits behind an answer), sunk so at most a third of the window is hill. */
+  --hill: calc(max(158vw, 1100px) * 0.1986);
+  height: var(--hill);
+  bottom: min(0px, calc(min(31vh, 250px) - var(--hill)));
+  background: url("/clay/world-hills.webp") 0 100% / max(158vw, 1100px) auto no-repeat;
+}
+
+/* ---- Slab ---- */
+
+:where(
+    .clay,
+    .choice,
+    .number-btn,
+    .mode-btn,
+    .chip,
+    .go-btn,
+    .home-btn,
+    .star-count,
+    .talk-pic,
+    .talk-hello,
+    .abc-pic,
+    .abc-tile,
+    .sound-tile,
+    .lesson-pic,
+    .rd-pic.lesson,
+    .rd-chip,
+    .rd-fam-item,
+    .t-chip,
+    .t-tab,
+    .t-pick,
+    .t-fc-card,
+    .t-digital
+  ) {
+  --r: 40px;
+  --clay: var(--cream);
+  position: relative;
+}
+
+.clay,
+.choice,
+.number-btn,
+.mode-btn,
+.chip,
+.go-btn,
+.home-btn,
+.star-count,
+.talk-pic,
+.talk-hello,
+.abc-pic,
+.abc-tile,
+.sound-tile,
+.lesson-pic,
+.rd-pic.lesson,
+.rd-chip,
+.rd-fam-item,
+.t-chip,
+.t-tab,
+.t-pick,
+.t-fc-card,
+.t-digital {
+  isolation: isolate;
+  background: none;
+  border-radius: calc(var(--r) * 0.86);
+  box-shadow: none;
+}
+
+.clay::before,
+.choice::before,
+.number-btn::before,
+.mode-btn::before,
+.chip::before,
+.go-btn::before,
+.home-btn::before,
+.star-count::before,
+.talk-pic::before,
+.talk-hello::before,
+.abc-pic::before,
+.abc-tile::before,
+.sound-tile::before,
+.lesson-pic::before,
+.rd-pic.lesson::before,
+.rd-chip::before,
+.rd-fam-item::before,
+.t-chip::before,
+.t-tab::before,
+.t-pick::before,
+.t-fc-card::before,
+.t-digital::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0 solid transparent;
+  border-radius: calc(var(--r) * 0.86);
+  background: linear-gradient(var(--veil, transparent), var(--veil, transparent)), var(--skin) var(--sx, 0) var(--sy, 0) / 520px var(--clay);
+  border-image: url("/clay/s-slab-a.webp") 96 fill / var(--r) stretch;
+  -webkit-mask-box-image: url("/clay/s-slab-a-m.webp") 96 fill / var(--r) stretch;
+  pointer-events: none;
+  transition: background-color 0.2s;
+}
+
+.clay.b::before,
+.choice:nth-child(even)::before,
+.number-btn:nth-child(even)::before,
+.t-pick:nth-child(even)::before,
+.t-chip:nth-child(even)::before,
+.sound-tile:nth-child(even)::before,
+.abc-tile:nth-child(even)::before {
+  --sx: -210px;
+  --sy: -130px;
+  border-image-source: url("/clay/s-slab-b.webp");
+  -webkit-mask-box-image: url("/clay/s-slab-b-m.webp") 96 fill / var(--r) stretch;
+}
+
+/* ---- Ball ---- */
+
+:where(.clay-ball, .round-btn, .prompt-btn, .t-btn, .t-color) {
+  --clay: var(--cream);
+  position: relative;
+}
+
+.clay-ball,
+.round-btn,
+.prompt-btn,
+.t-btn,
+.t-color {
+  isolation: isolate;
+  background: none;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+.clay-ball::before,
+.round-btn::before,
+.prompt-btn::before,
+.t-btn::before,
+.t-color::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: url("/clay/s-ball.webp") 0 0 / 100% 100%, var(--skin) var(--sx, -40px) var(--sy, -300px) / 400px var(--clay);
+  -webkit-mask: url("/clay/s-ball-m.webp") 0 0 / 100% 100%;
+  mask: url("/clay/s-ball-m.webp") 0 0 / 100% 100%;
+  pointer-events: none;
+}
+
+/* ---- The shadow each one leaves on the ground ---- */
+
+.clay::after,
+.choice::after,
+.number-btn::after,
+.mode-btn::after,
+.chip::after,
+.go-btn::after,
+.home-btn::after,
+.star-count::after,
+.talk-pic::after,
+.talk-hello::after,
+.abc-pic::after,
+.abc-tile::after,
+.sound-tile::after,
+.lesson-pic::after,
+.rd-pic.lesson::after,
+.rd-chip::after,
+.rd-fam-item::after,
+.t-chip::after,
+.t-tab::after,
+.t-pick::after,
+.t-fc-card::after,
+.t-digital::after,
+.clay-ball::after,
+.round-btn::after,
+.prompt-btn::after,
+.t-btn::after,
+.t-color::after {
+  content: "";
+  position: absolute;
+  inset: 12% 7% 5%;
+  z-index: -2;
+  /* The clay's own color behind it, so no hairline shows where the slab's pieces meet. */
+  background: var(--clay);
+  border-radius: calc(var(--r) * 0.7);
+  box-shadow: var(--ground);
+  pointer-events: none;
+}
+
+.clay-ball::after,
+.round-btn::after,
+.prompt-btn::after,
+.t-btn::after,
+.t-color::after {
+  border-radius: 50%;
+}
+
+/* ---- Hollow ---- */
+
+:where(.clay-well, .count-field, .q-stage) {
+  --r: 40px;
+  --clay: #b4e0f5;
+  position: relative;
+}
+
+.clay-well,
+.count-field,
+.q-stage {
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+}
+
+.clay-well::before,
+.count-field::before,
+.q-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 0 solid transparent;
+  border-radius: calc(var(--r) * 0.8);
+  background: linear-gradient(var(--veil, transparent), var(--veil, transparent)), var(--skin) var(--clay);
+  border-image: url("/clay/s-well.webp") 96 fill / var(--r) stretch;
+  -webkit-mask-box-image: url("/clay/s-well-m.webp") 96 fill / var(--r) stretch;
+  pointer-events: none;
+}
+
+/* ---- A sheet, a rim, a star, big letters ---- */
+
+/* Flat drawings (the shapes to learn) as if cut from clay: the outline and the color stay
+   exactly what they were, and only the edge catches the light. The filter is in index.html. */
+.clay-cut svg {
+  filter: url("#clay");
+}
+
+.clay-mat {
+  background: var(--skin) 0 0 / 520px var(--clay, var(--cream));
+}
+
+.clay-frame {
+  position: relative;
+}
+
+.clay-frame::after {
+  --r: 46px;
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: 1;
+  border: 16px solid var(--clay, var(--yellow));
+  border-radius: 34px;
+  box-shadow: inset 0 3px 5px rgba(51, 25, 13, 0.45), inset 0 0 0 2px rgba(51, 25, 13, 0.12), var(--ground);
+  background: none;
+  pointer-events: none;
+}
+
+.clay-star {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background: url("/clay/star.webp") center / contain no-repeat;
+}
+
+.clay-star.off {
+  filter: grayscale(1) brightness(1.25);
+  opacity: 0.45;
+}
+
+.clay-title {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.02;
+}
+
+/* ---- Touch: it gives, like clay. Only while the finger is on it ---- */
+
+.clay-press,
+.choice,
+.number-btn,
+.mode-btn,
+.chip,
+.go-btn,
+.home-btn,
+.star-count,
+.round-btn,
+.prompt-btn,
+.abc-tile,
+.sound-tile,
+.t-btn,
+.t-chip,
+.t-tab,
+.t-pick,
+.t-color {
+  transform-origin: 50% 90%;
+  transition: transform 0.16s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.3s;
+}
+
+.clay-press:active,
+.choice:active,
+.number-btn:active,
+.mode-btn:active,
+.chip:active,
+.go-btn:active,
+.home-btn:active,
+.star-count:active,
+.round-btn:active,
+.prompt-btn:active,
+.abc-tile:active,
+.sound-tile:active,
+.t-btn:active,
+.t-chip:active,
+.t-tab:active,
+.t-pick:active,
+.t-color:active {
+  transform: scale(1.06, 0.88);
+  box-shadow: none;
+}
+
+/* What a question or a card shows sits on calmer clay: the thumbprints fade back under it. */
+.choice,
+.number-btn,
+.lesson-pic,
+.rd-pic.lesson,
+.rd-chip,
+.rd-fam-item,
+.talk-pic,
+.abc-pic,
+.t-pick,
+.t-chip,
+.t-tab,
+.t-fc-card {
+  --veil: rgba(255, 243, 220, 0.66);
+}
+
+/* ---- States ---- */
+
+.choice.right,
+.number-btn.right,
+.clay.right {
+  --clay: #ffd23a;
+  --veil: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.choice.right::after,
+.number-btn.right::after,
+.clay.right::after {
+  inset: 3px;
+  border-radius: calc(var(--r) * 0.9);
+  box-shadow: 0 0 0 9px #fff8e6, 0 12px 16px 8px rgba(51, 25, 13, 0.34);
+}
+
+/* ---- The app's own buttons, in clay ---- */
+
+.go-btn {
+  --clay: var(--green);
+  --r: 38px;
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 0 rgba(20, 60, 12, 0.55);
+}
+
+.round-btn.yes {
+  --clay: var(--green);
+  background: none;
+  box-shadow: none;
+}
+
+.round-btn.hint {
+  --clay: #ffe27a;
+  background: none;
+}
+
+.home-btn,
+.star-count,
+.chip {
+  --r: 26px;
+}
+
+.star-count {
+  --clay: #ffe9a8;
+  background: none;
+}
+
+.mode-btn {
+  --clay: var(--c);
+  --r: 48px;
+}
+
+.abc-tile {
+  --clay: var(--c);
+  --r: 30px;
+}
+
+.big-word,
+.tally {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--ink);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.big-word b {
+  color: #b3201a;
+}

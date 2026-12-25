@@ -146,7 +146,7 @@ const findPrompt = (w: Word) => `${FR_SAY.find} ${fr(w)}`;
 
 function view(w: Word): HTMLElement {
   if (w.num !== undefined) return bigText(String(w.num));
-  if (w.color) return h("span", { class: "pic art", html: shape2d("circle", w.color) });
+  if (w.color) return h("span", { class: "pic art clay-cut", html: shape2d("circle", w.color) });
   if (w.item) return itemPic(byId.get(w.item)!);
   return glyphPic(w.glyph!);
 }

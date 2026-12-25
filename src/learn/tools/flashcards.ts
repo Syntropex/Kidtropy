@@ -37,7 +37,7 @@ const SHAPES: { name: string; color: string; svg: string }[] = [
 
 const shapeSvg = (sh: (typeof SHAPES)[number], cls = "") =>
   h("span", {
-    class: `t-shape ${cls}`,
+    class: `t-shape clay-cut ${cls}`,
     html: `<svg viewBox="0 0 100 100" aria-hidden="true" fill="${sh.color}" stroke="rgba(0,0,0,.18)" stroke-width="3">${sh.svg}</svg>`,
   });
 
