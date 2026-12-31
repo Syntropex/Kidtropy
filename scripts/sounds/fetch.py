@@ -85,6 +85,7 @@ SOUNDS = {
     "triceratops": (85568, 2.2, "dragon roar"),
     "stegosaurus": (347410, 2.5, "monster roar"),
     "pterodactyl": (381200, 2.1, "eagle cry"),
+    "volcano": (675740, 3.0, "volcano erupting"),
     # More animals
     "shark": (467701, 1.6, "big bite"),
     "crocodile": (411750, 2.0, "alligator growl"),
