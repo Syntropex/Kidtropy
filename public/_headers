@@ -1,3 +1,7 @@
+# no-transform: Cloudflare adds nothing to the page. Its visitor counting is switched on for the whole of
+# syntropex.tech, and Kidtropy promises parents no tracking or analytics.
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /sw.js
   Cache-Control: no-cache
 /assets/*

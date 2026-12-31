@@ -13,6 +13,16 @@
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The clay every button is made of, fetched first, so nothing shows flat and then jumps. (The browser asks for a mask-image with crossorigin, and for the rest without.) -->
+    <link rel="preload" as="image" href="/clay/s-skin.webp" />
+    <link rel="preload" as="image" href="/clay/s-ball.webp" />
+    <link rel="preload" as="image" href="/clay/s-ball-m.webp" crossorigin />
+    <link rel="preload" as="image" href="/clay/s-slab-a.webp" />
+    <link rel="preload" as="image" href="/clay/s-slab-a-m.webp" />
+    <link rel="preload" as="image" href="/clay/s-slab-b.webp" />
+    <link rel="preload" as="image" href="/clay/s-slab-b-m.webp" />
+    <link rel="preload" as="image" href="/clay/s-lip.webp" />
+    <link rel="preload" as="image" href="/clay/s-lip-m.webp" crossorigin />
     <meta property="og:title" content="Kidtropy" />
     <meta property="og:description" content="Free learning games for preschoolers who love trucks, diggers, dinosaurs and animals." />
   </head>

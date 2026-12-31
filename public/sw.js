@@ -6,8 +6,13 @@
 // which survives app updates. The page itself is network-first, so an update
 // reaches people as soon as they are online; everything else comes from the cache
 // when it is there.
-const CACHE = "kidtropy-v4";
+const CACHE = "kidtropy-v5";
 const VOICE_CACHE = "kidtropy-voice";
+
+// A missing file is answered with the page itself (HTML, and "200 OK"). In the minute an update is
+// going live that can happen to a picture or a sound, and keeping the answer would leave it broken on
+// this device. So only the page is ever kept as HTML.
+const keepable = (path, res) => res.ok && (path === "/" || !(res.headers.get("content-type") || "").includes("text/html"));
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -20,8 +25,19 @@ self.addEventListener("install", (e) => {
       } catch {
         /* offline while installing: keep the basics */
       }
+      // A few at a time: all at once (some 600) they would hold up the pictures the child is waiting for.
       // One by one, so a single missing file doesn't stop the rest.
-      await Promise.all(files.map((f) => c.add(new Request(f, { cache: "reload" })).catch(() => {})));
+      const next = async () => {
+        for (let f = files.shift(); f; f = files.shift()) {
+          try {
+            const res = await fetch(new Request(f, { cache: "reload" }));
+            if (keepable(f, res)) await c.put(f, res);
+          } catch {
+            /* offline, or gone: the rest still count */
+          }
+        }
+      };
+      await Promise.all([next(), next(), next(), next()]);
     })(),
   );
   self.skipWaiting();
@@ -61,7 +77,7 @@ self.addEventListener("fetch", (e) => {
       (hit) =>
         hit ||
         fetch(req).then((res) => {
-          if (res.ok) {
+          if (keepable(url.pathname, res)) {
             const copy = res.clone();
             caches.open(CACHE).then((c) => c.put(req, copy));
           }
