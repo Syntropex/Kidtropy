@@ -60,6 +60,7 @@ All sounds are from [Freesound.org](https://freesound.org) and are released unde
 | triceratops | [DRAGON_ROAR.wav](https://freesound.org/s/85568/) by JoelAudio | dragon roar |
 | stegosaurus | [Monster Roar 02](https://freesound.org/s/347410/) by zerokingfull | monster roar |
 | pterodactyl | [Eagle Cry.wav](https://freesound.org/s/381200/) by kaydinhamby | eagle cry |
+| volcano | [S35-11 Volcano explosion with debris; lava. rumble; 2 versions.wav](https://freesound.org/s/675740/) by craigsmith | volcano erupting |
 | shark | [monster bite](https://freesound.org/s/467701/) by LucasDuff | big bite |
 | crocodile | [Generic creature growl (alligator like).wav](https://freesound.org/s/411750/) by Tmd17 | alligator growl |
 | penguin | [Penguin Squeak](https://freesound.org/s/705839/) by Breviceps | penguin squeak |
