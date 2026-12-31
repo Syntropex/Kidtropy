@@ -481,8 +481,9 @@ export function freeDraw(root: HTMLElement, o: FreeOpts) {
   const ro = new ResizeObserver(() => {
     const r = cell.getBoundingClientRect();
     if (r.width < 20 || r.height < 20) return;
-    if (!ready) setup(r.width, r.height);
-    else place(r.width, r.height);
+    // The clay frame round the paper takes 10px on each side.
+    if (!ready) setup(r.width - 20, r.height - 20);
+    else place(r.width - 20, r.height - 20);
   });
   ro.observe(cell);
 
@@ -691,7 +692,7 @@ export function freeDraw(root: HTMLElement, o: FreeOpts) {
   let cat = cats.find((c) => c.id === lastCat) ?? cats.find((c) => c.stamps.some((s) => s.key === stampKey)) ?? cats[0];
   const trayGrid = h("div", { class: "d-tray-grid" });
   const trayTabs = h("div", { class: "d-tray-tabs" });
-  const tray = h("div", { class: "d-tray hidden" }, trayTabs, trayGrid);
+  const tray = h("div", { class: "d-tray clay hidden" }, trayTabs, trayGrid);
   const catBtns = cats.map((c) => {
     const b = h("button", { class: "d-tray-tab", "aria-label": c.label }, fluent(c.glyph));
     b.addEventListener("click", () => {
@@ -781,7 +782,7 @@ export function freeDraw(root: HTMLElement, o: FreeOpts) {
         return b;
       }),
     );
-    const overlay = h("div", { class: "overlay d-overlay fd-scene-pick", role: "dialog", "aria-label": "Pictures to draw on" }, h("div", { class: "d-confirm fd-scene-card" }, grid, dBtn(svgIcon(ICONS.no), "Close", close)));
+    const overlay = h("div", { class: "overlay d-overlay fd-scene-pick", role: "dialog", "aria-label": "Pictures to draw on" }, h("div", { class: "d-confirm clay fd-scene-card" }, grid, dBtn(svgIcon(ICONS.no), "Close", close)));
     overlay.addEventListener("click", (e) => {
       if (e.target === overlay) close();
     });

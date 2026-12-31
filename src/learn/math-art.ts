@@ -1,6 +1,6 @@
 /** SVG drawings for math: shapes, solids, base-ten blocks, clocks, length bars. */
 
-const INK = "#2b2b3a";
+const INK = "#33190d";
 const svg = (body: string, vb = "0 0 200 200") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${body}</svg>`;
 const st = `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`;
 
@@ -8,7 +8,8 @@ export const SHAPES_2D = ["circle", "square", "triangle", "rectangle", "oval", "
 export type Shape2D = (typeof SHAPES_2D)[number];
 
 export function shape2d(name: Shape2D, color: string): string {
-  const f = `fill="${color}" ${st}`;
+  // The outline is the shape's own color, so the shape is exactly as big as it ever was.
+  const f = `fill="${color}" stroke="${color}" stroke-width="7" stroke-linejoin="round"`;
   switch (name) {
     case "circle":
       return svg(`<circle cx="100" cy="100" r="78" ${f}/>`);

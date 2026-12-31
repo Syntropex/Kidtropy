@@ -1,5 +1,6 @@
 import "./styles.css";
 import "./learn/learn.css";
+import "./clay.css";
 import { boot } from "./app";
 
 boot();

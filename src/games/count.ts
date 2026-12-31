@@ -91,7 +91,7 @@ export const count: Game = {
         let solved = false;
         answers.replaceChildren(
           ...[...opts].sort((a, b) => a - b).map((n) => {
-            const b = h("button", { class: "number-btn pop-in", "aria-label": String(n) }, h("span", { class: "digit" }, String(n)), h("span", { class: "dots", "aria-hidden": "true" }, "•".repeat(n)));
+            const b = h("button", { class: "number-btn pop-in", "aria-label": String(n) }, h("span", { class: "digit" }, String(n)), h("span", { class: "dots", "aria-hidden": "true" }, ...Array.from({ length: n }, () => h("i"))));
             b.onclick = async () => {
               if (solved || !live()) return;
               if (n === total) {

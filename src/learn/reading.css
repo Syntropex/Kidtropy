@@ -8,14 +8,14 @@
 .rd-chip,
 .q-big .big-text,
 .q-words .word-text {
-  font-family: "Andika", "Century Gothic", "Avenir Next", var(--font);
+  font-family: "Andika", "Century Gothic", "Avenir Next", var(--letters);
 }
 
 .rd-letter {
   font-size: clamp(84px, min(30vw, 20vh), 180px);
   font-weight: 900;
   line-height: 1;
-  color: #1e88e5;
+  color: #1662b4;
   padding: 0 0.15em;
 }
 
@@ -23,7 +23,7 @@
   font-size: clamp(54px, min(15vw, 11vh), 110px);
   font-weight: 800;
   line-height: 1.1;
-  color: #37474f;
+  color: var(--ink);
   letter-spacing: 1px;
   padding: 0 0.2em;
 }
@@ -32,7 +32,7 @@
   font-size: clamp(30px, min(8.5vw, 6vh), 60px);
   font-weight: 800;
   line-height: 1.2;
-  color: #37474f;
+  color: var(--ink);
   text-align: center;
 }
 
@@ -62,9 +62,7 @@
 .rd-pic.lesson {
   width: min(40vw, 24vh, 220px);
   height: min(40vw, 24vh, 220px);
-  background: #fff;
-  border-radius: 30px;
-  box-shadow: var(--shadow);
+  --r: 50px;
   padding: 4%;
 }
 
@@ -122,13 +120,11 @@
 }
 
 .rd-chip {
-  background: #fff;
-  border-radius: 22px;
-  padding: 6px 18px;
+  --r: 28px;
+  padding: 10px 22px;
   font-size: clamp(32px, 9vw, 56px);
   font-weight: 800;
-  color: #37474f;
-  box-shadow: var(--shadow);
+  color: var(--ink);
 }
 
 .rd-thumb {
@@ -150,9 +146,7 @@
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 26px;
-  padding: 10px 12px 4px;
+  padding: 16px 18px 8px;
 }
 
 .rd-fam-item .rd-pic {

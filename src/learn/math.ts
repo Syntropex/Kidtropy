@@ -105,7 +105,7 @@ function shapeQuestion(from: readonly Shape2D[]): Question {
   return {
     prompt: MSAY.tapShape(target),
     praise: SHAPE_FACTS[target],
-    choices: opts.map((s, i) => ({ label: s, view: () => art(shape2d(s, colors[i])), correct: s === target, say: MSAY.thatsShape(s) })),
+    choices: opts.map((s, i) => ({ label: s, view: () => art(shape2d(s, colors[i]), "clay-cut"), correct: s === target, say: MSAY.thatsShape(s) })),
   };
 }
 
@@ -219,7 +219,7 @@ const colors: Skill = {
     return {
       prompt: MSAY.tapColor(target),
       praise: MSAY.colorIs(target),
-      choices: opts.map((c) => ({ label: c, view: () => art(shape2d(shape, COLORS[c])), correct: c === target, say: MSAY.thatOneIs(c) })),
+      choices: opts.map((c) => ({ label: c, view: () => art(shape2d(shape, COLORS[c]), "clay-cut"), correct: c === target, say: MSAY.thatOneIs(c) })),
     };
   },
   lines: () => COLOR_NAMES.flatMap((c) => [MSAY.tapColor(c), MSAY.colorIs(c), MSAY.thatOneIs(c)]),
@@ -641,7 +641,7 @@ const shapeLesson: Lesson = {
   title: "Shapes",
   icon: "🔺",
   steps: () => [
-    ...SHAPES_2D.slice(0, 6).map((s, i) => ({ say: `${L.shapeIs(s)} ${SHAPE_FACTS[s]}`, show: show(h("div", { class: "lesson-pic" }, art(shape2d(s, BRIGHT[i % BRIGHT.length])))) })),
+    ...SHAPES_2D.slice(0, 6).map((s, i) => ({ say: `${L.shapeIs(s)} ${SHAPE_FACTS[s]}`, show: show(h("div", { class: "lesson-pic" }, art(shape2d(s, BRIGHT[i % BRIGHT.length]), "clay-cut"))) })),
     // Practice only the six shapes the lesson just showed.
     { practice: "shapes", count: 4, make: () => shapeQuestion(SHAPES_2D.slice(0, 6)) },
   ],

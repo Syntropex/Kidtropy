@@ -76,7 +76,7 @@ export function dotsPicker(root: HTMLElement, signal: AbortSignal, back: () => v
   DOT_PICS.forEach((p, i) => {
     const b = h(
       "button",
-      { class: "cp-thumb dd-thumb pop-in", style: `animation-delay:${i * 30}ms`, "aria-label": `Dot to dot, ${p.dots.length} dots` },
+      { class: `cp-thumb dd-thumb clay clay-press${i % 2 ? " b" : ""} pop-in`, style: `animation-delay:${i * 30}ms`, "aria-label": `Dot to dot, ${p.dots.length} dots` },
       doneThisVisit.has(p.id) ? h("span", { class: "pic art", html: p.art }) : dotsSvg(p, true),
       h("span", { class: "dd-count" }, String(p.dots.length)),
     );

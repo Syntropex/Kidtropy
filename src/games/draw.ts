@@ -37,7 +37,7 @@ export const draw: Game = {
     function home() {
       screen();
       const card = (cls: string, label: string, face: Node, go: () => void, i: number) => {
-        const b = h("button", { class: `d-card ${cls} pop-in`, style: `animation-delay:${i * 70}ms`, "aria-label": label }, face);
+        const b = h("button", { class: `d-card clay clay-press ${cls}${i % 2 ? " b" : ""} pop-in`, style: `animation-delay:${i * 70}ms`, "aria-label": label }, face);
         b.addEventListener("click", () => {
           sfx.pop();
           bounce(b);

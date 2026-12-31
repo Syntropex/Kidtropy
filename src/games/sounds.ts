@@ -54,7 +54,7 @@ export const sounds: Game = {
           h(
             "button",
             {
-              class: `sound-tab${t.id === current ? " on" : ""}`,
+              class: `sound-tab clay-ball clay-press${t.id === current ? " on" : ""}`,
               style: `--c:${t.color}`,
               role: "tab",
               "aria-selected": String(t.id === current),

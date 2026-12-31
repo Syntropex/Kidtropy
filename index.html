@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Kidtropy — learning games for little ones</title>
     <meta name="description" content="Free, open-source, touch-first learning games for preschoolers: trucks, diggers, dinosaurs, animals, farms and racing. No ads, no tracking." />
-    <meta name="theme-color" content="#4fc3f7" />
+    <meta name="theme-color" content="#7cc8ee" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -17,6 +17,23 @@
     <meta property="og:description" content="Free learning games for preschoolers who love trucks, diggers, dinosaurs and animals." />
   </head>
   <body>
+    <!-- Lights the edge of a flat shape as if it were cut from clay (.clay-cut in src/clay.css). The flat part keeps its exact color. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <filter id="clay" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="soft" />
+        <feDiffuseLighting in="soft" surfaceScale="5.5" diffuseConstant="1.221" lighting-color="#fff" result="light">
+          <feDistantLight azimuth="236" elevation="55" />
+        </feDiffuseLighting>
+        <feComposite in="SourceGraphic" in2="light" operator="arithmetic" k1="1" result="lit" />
+        <feComposite in="lit" in2="SourceAlpha" operator="in" result="cut" />
+        <!-- A hair of brown all round, so white and yellow show on cream. -->
+        <feMorphology in="SourceAlpha" operator="dilate" radius="0.8" result="fat" />
+        <feFlood flood-color="#5a321c" flood-opacity="0.62" />
+        <feComposite in2="fat" operator="in" result="edge" />
+        <feMerge result="piece"><feMergeNode in="edge" /><feMergeNode in="cut" /></feMerge>
+        <feDropShadow in="piece" dx="0" dy="4" stdDeviation="3" flood-color="#33190d" flood-opacity="0.42" />
+      </filter>
+    </svg>
     <div id="app"></div>
     <noscript>Kidtropy needs JavaScript turned on.</noscript>
     <script type="module" src="/src/main.ts"></script>

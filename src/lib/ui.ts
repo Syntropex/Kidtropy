@@ -1,4 +1,6 @@
 import { ART } from "../art/art";
+import CLAY from "../data/clay.json";
+import CLAY_ITEMS from "../data/clay-items.json";
 import PICS from "../data/pics.json";
 import { byId, ITEMS, itemsFor, type Item } from "../data/items";
 import { sfx } from "./sfx";
@@ -33,12 +35,26 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
 
 const PIC_BY_GLYPH = PICS as Record<string, string>;
 const picFor = (glyph: string) => PIC_BY_GLYPH[glyph.replace(/\uFE0F/g, "")];
+const CLAY_BY_GLYPH = CLAY as Record<string, string>;
+const CLAY_BY_ITEM = CLAY_ITEMS as Record<string, string>;
+
+/** Where the picture for an emoji is: modelled in clay if we have it, else Fluent Emoji. */
+const iconSrc = (glyph: string) => {
+  const clay = CLAY_BY_GLYPH[glyph.replace(/\uFE0F/g, "")];
+  const file = picFor(glyph);
+  return clay ? `/clay/${clay}.webp` : file ? `/pics/${file}.webp` : undefined;
+};
 
 /**
- * The picture for an item: our SVG art if we drew one, else its Fluent Emoji
- * picture (public/pics/), else the device's emoji.
+ * The picture for an item: clay if it reads as clearly (src/data/clay-items.json),
+ * else our SVG art if we drew one, else its Fluent Emoji picture (public/pics/),
+ * else the device's emoji.
  */
 export function pic(item: Item, cls = ""): HTMLElement {
+  const clay = CLAY_BY_ITEM[item.id];
+  if (clay) {
+    return h("span", { class: `pic art ${cls}`, "aria-hidden": "true" }, h("img", { src: `/clay/${clay}.webp`, alt: "", draggable: "false", decoding: "async" }));
+  }
   if (item.art && ART[item.art]) {
     return h("span", { class: `pic art ${cls}`, html: ART[item.art], "aria-hidden": "true" });
   }
@@ -49,10 +65,10 @@ export function pic(item: Item, cls = ""): HTMLElement {
   return h("span", { class: `pic emoji ${cls}`, "aria-hidden": "true" }, item.emoji ?? "❓");
 }
 
-/** An emoji-sized icon: the Fluent picture for this emoji when we have it. */
+/** An emoji-sized icon: the clay or Fluent picture for this emoji when we have it. */
 export function icon(glyph: string, cls = ""): HTMLElement {
-  const file = picFor(glyph);
-  if (file) return h("img", { class: `ico ${cls}`, src: `/pics/${file}.webp`, alt: "", draggable: "false", "aria-hidden": "true" });
+  const src = iconSrc(glyph);
+  if (src) return h("img", { class: `ico ${cls}`, src, alt: "", draggable: "false", "aria-hidden": "true" });
   return h("span", { class: `ico-emoji ${cls}`, "aria-hidden": "true" }, glyph);
 }
 
@@ -216,7 +232,7 @@ function stickerPopup(item: Item) {
         "button",
         { class: "sticker-card", onclick: close, "aria-label": `New sticker: ${item.name}. Tap to keep playing.` },
         h("div", { class: "sticker-burst", "aria-hidden": "true" }),
-        pic(item, "sticker-pic"),
+        pic(item, "sticker-pic clay-ball"),
         h("div", { class: "sticker-label" }, "New sticker!"),
       ),
     );

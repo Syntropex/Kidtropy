@@ -5,12 +5,20 @@ import { byId, type Item } from "../data/items";
 import { sfx } from "../lib/sfx";
 import { speak } from "../lib/speech";
 import { bounce, capitalize, h, icon, makeDeck, pic, reward, wait } from "../lib/ui";
+import { warmClay } from "./clay-pics";
 import type { Game } from "./types";
 import { line, SAY } from "../voice/lines";
 
 const PRIZES: Item[] = [
   ...["trex", "longneck", "triceratops", "stegosaurus", "pterodactyl", "egg", "bone", "fossil", "gem"].map((id) => byId.get(id)!),
 ];
+
+/** The ground: layers of clay with grass on top (public/clay/soil.webp), loaded with the first dig. */
+let soil: HTMLImageElement | null = null;
+function loadSoil(): Promise<HTMLImageElement> {
+  const img = (soil ??= Object.assign(new Image(), { src: "/clay/soil.webp" }));
+  return img.complete ? Promise.resolve(img) : new Promise((done) => img.addEventListener("load", () => done(img), { once: true }));
+}
 
 export const dig: Game = {
   id: "dig",
@@ -21,6 +29,7 @@ export const dig: Game = {
     const { root } = scene;
     const next = makeDeck(() => PRIZES, 4);
     let round = 0;
+    warmClay(["pick"]);
 
     function play() {
       const id = ++round;
@@ -32,7 +41,7 @@ export const dig: Game = {
       const pit = h("div", { class: "dig-pit" }, prizeEl, canvas, tool);
       const word = h("div", { class: "big-word", "aria-live": "polite" });
       const again = h("button", { class: "go-btn hidden", "aria-label": "Dig again" }, icon("⛏️"), " Again!");
-      root.replaceChildren(h("div", { class: "dig-wrap" }, pit, word, again));
+      root.replaceChildren(h("div", { class: "dig-wrap" }, h("div", { class: "dig-frame clay-frame" }, pit), word, again));
 
       const ctx = canvas.getContext("2d")!;
       let w = 0;
@@ -47,29 +56,14 @@ export const dig: Game = {
         canvas.height = Math.round(hgt * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.globalCompositeOperation = "source-over";
-        // Layers of earth.
-        const bands = ["#a1887f", "#8d6e63", "#795548", "#6d4c41"];
-        bands.forEach((c, i) => {
-          ctx.fillStyle = c;
-          ctx.fillRect(0, (hgt / bands.length) * i, w, hgt / bands.length + 1);
+        ctx.fillStyle = "#8a5230";
+        ctx.fillRect(0, 0, w, hgt);
+        // The picture goes on whatever is still there, even if digging has begun.
+        void loadSoil().then((img) => {
+          if (!live()) return;
+          ctx.globalCompositeOperation = "source-atop";
+          ctx.drawImage(img, 0, 0, w, hgt);
         });
-        // Speckles and pebbles.
-        for (let i = 0; i < (w * hgt) / 120; i++) {
-          ctx.fillStyle = ["#5d4037", "#bcaaa4", "#4e342e", "#d7ccc8"][i % 4];
-          ctx.globalAlpha = 0.5;
-          const s = 1 + Math.random() * 3;
-          ctx.fillRect(Math.random() * w, Math.random() * hgt, s, s);
-        }
-        ctx.globalAlpha = 1;
-        for (let i = 0; i < 14; i++) {
-          ctx.fillStyle = ["#9e9e9e", "#bdbdbd", "#757575"][i % 3];
-          ctx.beginPath();
-          ctx.ellipse(Math.random() * w, Math.random() * hgt, 6 + Math.random() * 12, 4 + Math.random() * 8, Math.random() * 3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        // Grass on top.
-        ctx.fillStyle = "#7cb342";
-        ctx.fillRect(0, 0, w, 14);
       }
       paintDirt();
 
@@ -88,12 +82,18 @@ export const dig: Game = {
 
       function scrape(p: { x: number; y: number }) {
         const radius = Math.max(22, Math.min(w, hgt) * 0.08);
-        ctx.globalCompositeOperation = "destination-out";
         ctx.lineCap = "round";
-        ctx.lineWidth = radius * 2;
         ctx.beginPath();
         ctx.moveTo((last ?? p).x, (last ?? p).y);
         ctx.lineTo(p.x, p.y);
+        // The cut edge of the ground is a little darker, so it looks thick.
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.strokeStyle = "rgba(51, 25, 13, 0.16)";
+        ctx.lineWidth = radius * 2 + 12;
+        ctx.stroke();
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.strokeStyle = "#000";
+        ctx.lineWidth = radius * 2;
         ctx.stroke();
         last = p;
         tool.style.transform = `translate(${p.x}px, ${p.y}px)`;

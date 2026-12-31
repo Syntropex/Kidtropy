@@ -334,7 +334,7 @@ export function pagePicker(root: HTMLElement, signal: AbortSignal, back: () => v
         const face = started ? renderPage(p, d.fills) : h("span", { class: "pic art", html: p.svg });
         const b = h(
           "button",
-          { class: `cp-thumb pop-in ${started ? "started" : ""}`, style: `animation-delay:${i * 25}ms`, "aria-label": p.name },
+          { class: `cp-thumb clay clay-press${i % 2 ? " b" : ""} pop-in ${started ? "started" : ""}`, style: `animation-delay:${i * 25}ms`, "aria-label": p.name },
           face,
           started ? svgIcon(ICONS.sparkle, "cp-badge") : null,
         );
