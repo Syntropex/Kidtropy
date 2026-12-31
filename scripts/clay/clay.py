@@ -1,4 +1,4 @@
-"""Clay in Blender: the shapes, the material with its thumbprints, the light and the camera.
+"""Clay in Blender: the shapes, the material with its soft dents, the light and the camera.
 Used by shapes.py. Needs `pip install bpy fonttools`, and skin.png made once by skin.py."""
 import bpy, math, sys, random, os
 from mathutils import Vector

@@ -25,14 +25,19 @@ self.addEventListener("install", (e) => {
       } catch {
         /* offline while installing: keep the basics */
       }
+      // A few at a time: all at once (some 600) they would hold up the pictures the child is waiting for.
       // One by one, so a single missing file doesn't stop the rest.
-      await Promise.all(
-        files.map((f) =>
-          fetch(new Request(f, { cache: "reload" }))
-            .then((res) => (keepable(f, res) ? c.put(f, res) : undefined))
-            .catch(() => {}),
-        ),
-      );
+      const next = async () => {
+        for (let f = files.shift(); f; f = files.shift()) {
+          try {
+            const res = await fetch(new Request(f, { cache: "reload" }));
+            if (keepable(f, res)) await c.put(f, res);
+          } catch {
+            /* offline, or gone: the rest still count */
+          }
+        }
+      };
+      await Promise.all([next(), next(), next(), next()]);
     })(),
   );
   self.skipWaiting();

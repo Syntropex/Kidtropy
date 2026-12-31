@@ -12,9 +12,9 @@
  *   .clay-well    a hollow pressed into the clay: fields, boards, trays that hold things
  *   .clay-press   squashes under a finger (put it on anything that can be tapped)
  *   .clay-frame   a thick clay rim round a picture or a canvas (--clay is the rim)
- *   .clay-mat     a flat sheet of clay with the thumbprints showing, for big plain areas
+ *   .clay-mat     a flat sheet of clay with its soft dents showing, for big plain areas
  *   .clay-star    a small star (--clay colors it; gold by default)
- *   --veil        set on a slab to fade the thumbprints under a picture (a see-through color)
+ *   --veil        set on a slab to fade the dents under a picture (a see-through color)
  *   .clay-title   chunky display letters (Chango), for short words
  * STATES that work on any slab: .right (turns yellow, with a rim), .fade, .tried
  * COLORS  --sky --cream --red --orange --yellow --green --teal --blue --purple --pink --brown --ink
@@ -397,7 +397,7 @@ body::after {
   box-shadow: none;
 }
 
-/* What a question or a card shows sits on calmer clay: the thumbprints fade back under it. */
+/* What a question or a card shows sits on calmer clay: the dents fade back under it. */
 .choice,
 .number-btn,
 .lesson-pic,

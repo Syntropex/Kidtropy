@@ -1,6 +1,6 @@
 """Every clay picture in the app, modelled. One job a picture; `pack.py` cuts them for the app.
 
-    CLAY_WORK=/tmp/kidtropy-clay python skin.py        # once: the thumbprints
+    CLAY_WORK=/tmp/kidtropy-clay python skin.py        # once: the soft dents
     CLAY_WORK=/tmp/kidtropy-clay python shapes.py         # whatever is not made yet
     CLAY_WORK=/tmp/kidtropy-clay python shapes.py star a_*  # these again
     python pack.py

@@ -3,7 +3,7 @@
     python slabs.py <folder with tile.webp, sky.webp and clay.webp>
 
 Those three are the sheets of the clay landing page (Syntropex/Syntropex, public/preview/overhaul/kidtropy):
-the thumbprint skin, the hills with the sun and clouds, and the modelled pieces. Without the last two the
+the skin (soft dents), the hills with the sun and clouds, and the modelled pieces. Without the last two the
 scenery already in public/clay is left alone
 
 A surface has no color of its own. It is light and shade kept as white and dark alpha, laid
@@ -100,13 +100,12 @@ h = dome(d, 74, 2.0, 0) * 0.62; h = gaussian_filter(h, 4, mode=("nearest", "wrap
 ov = light(h, 0.9); ov[d < -1] = 0; ov[..., 3] *= np.clip((H - yy) / 90, 0, 1)
 save(ov, "s-lip", 74, 80, (800, 110)); mask(d > 0, "s-lip-m", (800, 110))
 
-# Skin: the preview's fingerprints and dents, as light and shade.
+# Skin: soft dents, as light and shade.
 t = np.asarray(Image.open(f"{SRC}/tile.webp").convert("L")).astype(float)
 t = (t - np.median(t)) / 128
 up, dn = np.clip(t * 1.5, 0, 0.5), np.clip(-t * 1.35, 0, 0.5)
 o = np.zeros(t.shape + (4,)); o[..., :3] = np.where((up > dn)[..., None], 255, np.array(SHADE)); o[..., 3] = np.maximum(up, dn) * 255
-o[..., 3][o[..., 3] < 5] = 0
-o[..., 3] = gaussian_filter(o[..., 3], 0.7, mode="wrap"); save(o, "s-skin", 30, 82, (460, 460))
+o[..., 3] = gaussian_filter(o[..., 3], 0.7, mode="wrap"); save(o, "s-skin", 30, 72, (460, 460))
 
 # Scenery, cut from the landing page's sheets.
 if not all(os.path.exists(f"{SRC}/{f}.webp") for f in ("sky", "clay")): sys.exit("surfaces written; no sheets for the scenery")

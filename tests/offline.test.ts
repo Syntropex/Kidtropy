@@ -9,10 +9,14 @@ type Reply = { type: string; body: string };
 
 function worker(net: Record<string, Reply>) {
   const kept = new Map<string, string>();
+  const busy = { now: 0, most: 0 };
   const on: Record<string, (e: unknown) => void> = {};
   const path = (r: string | { url: string }) => new URL(typeof r === "string" ? r : r.url, ORIGIN).pathname;
   // As the site answers: a file that is not there gets the page, and "200 OK".
   const fetch = async (r: string | { url: string }) => {
+    busy.most = Math.max(busy.most, ++busy.now);
+    await new Promise((done) => setTimeout(done, 1));
+    busy.now--;
     const { type, body } = net[path(r)] ?? { type: "text/html; charset=utf-8", body: "the page" };
     return new Response(body, { headers: { "content-type": type } });
   };
@@ -36,10 +40,10 @@ function worker(net: Record<string, Reply>) {
     const take = (p: Promise<Response | void>) => void (work = p);
     on[name]?.({ ...event, waitUntil: take, respondWith: take });
     const out = await work;
-    await new Promise((r) => setTimeout(r, 5));
+    await new Promise((r) => setTimeout(r, 8));
     return out;
   };
-  return { kept, install: () => wait("install", {}), get: (p: string) => wait("fetch", { request: { url: ORIGIN + p, method: "GET", mode: "no-cors" } }) };
+  return { kept, busy, install: () => wait("install", {}), get: (p: string) => wait("fetch", { request: { url: ORIGIN + p, method: "GET", mode: "no-cors" } }) };
 }
 
 describe("the service worker, while an update is going live", () => {
@@ -51,6 +55,14 @@ describe("the service worker, while an update is going live", () => {
     const w = worker({ "/": page, "/precache.json": list, "/clay/hat.webp": hat });
     await w.install();
     expect(Object.fromEntries(w.kept)).toEqual({ "/": "the page", "/clay/hat.webp": "a hat" });
+  });
+
+  it("saves a few files at a time, so it never holds up what is on the screen", async () => {
+    const files = Array.from({ length: 60 }, (_, i) => `/clay/${i}.webp`);
+    const w = worker({ "/precache.json": { type: "application/json", body: JSON.stringify(files) }, ...Object.fromEntries(files.map((f) => [f, hat])) });
+    await w.install();
+    expect(w.kept.size).toBe(60);
+    expect(w.busy.most).toBeLessThanOrEqual(6);
   });
 
   it("asks again for a picture that was missing, and keeps it once it is there", async () => {
